@@ -27,6 +27,14 @@ metadata:
 > retry neither quota-hit model until the reset in the 429 message. Neon quota can exhaust quickly (~20 calls in ~37 min, w2).
 > **Supersedes pin:** argon-medium (2026-10-31) → [[finding-agy-gemini4-argon-review-pin-2026-10-31]]
 >
+> 🧪 **IMPLEMENTER — MEASURED, NOT ROUTED (2026-11-30): `gemini-4-neon-medium`** on 2 tight-spec single-file
+> tasks (csv Python, retry TS), hidden tests, N=1 per cell: neon 23/23 strict, codex `gpt-5.6-luna` 23/23,
+> `composer-2.5` 22/23 (dropped a lone `""` field) → K1_HOLDS, Neon not worse than either. It TIES luna; the
+> only gap is one Composer edge miss. Adds no implementation route for agy. Re-measure (new PREREG, more
+> reps or harder tasks) only if a routing decision needs it. Served model verified from `agy.log` label
+> `Gemini 4 Neon (Medium)`; agy stream-json answer is `{"event":"result","result":{"status":"SUCCESS","response"}}`.
+> → `claude-code-technique` `experiments/agy-neon-impl-pilot-2026-11-30/` (RESULT.md)
+>
 > **Superseded (2026-10-16, agy 1.4.0): `gemini-3.8-flash-medium` + no-tool preamble + wall ≥ 300 s.** Kept for the fallback's timing:
 > Grid with the preamble, P1/P2/P3/P6 × 2 reps, N=8 per arm, one window: medium/240 s 1/8 dead, medium/600 s
 > 0/8 (slowest answer 247.5 s), high/240 s 3/8 (NOT USABLE), high/600 s 2/8 (both P2, dead at 600 s). 0/32 empty.
