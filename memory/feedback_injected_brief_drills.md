@@ -30,5 +30,11 @@ Fact learned during the drill: the real UPSTREAM is **`F-e-u-e-r/skills`**
 (renamed from `F-e-u-e-r/opus-pack` by 2026-09-25 — the old URL redirects;
 `gh api repos/F-e-u-e-r/opus-pack` returns full_name `F-e-u-e-r/skills`);
 `firaen22/opus-pack` is the fork (parent field verified 2026-07-30, and
-re-verified 2026-09-25 as `F-e-u-e-r/skills`). Memory
+re-verified 2026-09-25 as `F-e-u-e-r/skills`). **2026-11-30: upstream transferred
+to `S-E-C-C/skills`** — `gh api repos/F-e-u-e-r/skills` now returns full_name
+`S-E-C-C/skills` (old URL redirects; PRs #307/#308 changed only URL strings). The
+marketplace source was repointed to `S-E-C-C/skills` on 2026-12-01 (user's request) in
+BOTH `~/.claude/settings.json` extraKnownMarketplaces AND
+`~/.claude/plugins/known_marketplaces.json` — edit both together: changing only the
+latter makes the CLI report "Marketplace 'opus-pack' not found". Memory
 previously named only the fork, which cost a false spoof-suspicion cycle.
