@@ -174,6 +174,29 @@ owner's order. Harness artifact: `claude-code-technique` `experiments/strata-loc
 Unstated edges, magnitude-sensitive work, multi-file or agent work, or more than ~6k tokens of context through
 Strata or Inkling: **not routed**. Use the §2 rows.
 
+### 2d. grok: `grok-build` plugin vs `dispatch.py grok` (two modes, one model)
+
+**Not a sixth subordinate**: the same `grok` binary and the same xAI Grok Build allowance, reached two ways.
+The two do not call each other. Added 2026-12-01 on the owner's order. Installed plugin:
+`grok-build@xai-grok-build` 0.2.1, commit `8070d2f` (vetted SAFE-TO-PROPOSE; re-vet before `claude plugin update`).
+**Rule: if anything downstream relies on the result, use `dispatch.py`. When unsure, use `dispatch.py`.**
+
+| Task | Route to | Basis |
+|---|---|---|
+| Result gates a merge or ship, feeds a finding, or gets graded; or it runs from a script, in parallel, or in batch | **`dispatch.py grok`** (through `cross-model-review` for review gates) | Named statuses (PASS/EMPTY/TIMEOUT…), isolated seeded HOME, `--tools` allowlist, pinned `grok-4.7`. The plugin prints raw output with no failure status. |
+| Needs your own brief: a stated termination edge (grok's ONE RULE), a set output contract, or chosen files | **`dispatch.py grok`** | `/grok-build:review` uses a fixed prompt and takes no focus text. `critique` takes one line of focus text only. |
+| Input beyond the current git diff: several repos, staged packets, or files under `/tmp` | **`dispatch.py grok`** | The plugin only collects the working tree or a branch diff. Its `read-only` sandbox leaves `/tmp`, `/var/folders` and `~/.grok` writable. |
+| Grok writes code | **`dispatch.py`** / codex per §2 — **never the plugin** | The plugin's write path (`grok-delegate`, `--write`, no sandbox) is blocked by `permissions.deny: Agent(grok-build:grok-delegate)` in `~/.claude/settings.json`. Verified 2026-12-01 in a headless run. |
+| Quick interactive second look at what you just changed, read by you, with nothing relying on it | **Plugin**: `/grok-build:review --wait` or `/grok-build:critique "<focus>"`; `--background` with `/grok-build:stop` for long runs | MEASURED 2026-12-01, N=1/arm: `review` passes `--agent explore --sandbox read-only --always-approve`. The explore agent has no write or shell tool (0/4 writes). The sandbox blocks the repo and `$HOME`. → `claude-code-technique` project memory `finding_grok_sandbox_readonly_probe_2026-12-01.md` |
+
+Combined workflow: plugin `critique` while coding (cheap, disposable) → `dispatch.py` through
+`cross-model-review` before merge (the gate of record). A plugin finding that matters is
+re-run through `dispatch.py` before you act on it; a plugin result never stands in for the gate.
+**Never:** `/grok-build:import` on a session that holds secrets or client data (it uploads the
+transcript to xAI); plugin review on a repo whose untracked, non-gitignored files hold secrets
+(each one up to 24 KB is inlined into the prompt). A 402 balance error hits both modes alike:
+fall back to `cursor-agent --model grok-4.7-medium --mode ask` ([[workflow-cursor-subordinate]]).
+
 ### 2a. Review packet SHAPE — codex and grok need OPPOSITE shapes
 
 Measured, both directions, one task family. Getting it backwards costs a whole run and
