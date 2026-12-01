@@ -197,6 +197,11 @@ transcript to xAI); plugin review on a repo whose untracked, non-gitignored file
 (each one up to 24 KB is inlined into the prompt). A 402 balance error hits both modes alike:
 fall back to `cursor-agent --model grok-4.7-medium --mode ask` ([[workflow-cursor-subordinate]]);
 `dispatch.py` does this automatically (status `BALANCE_EXHAUSTED` → one cursor re-run), the plugin does not.
+**Allowance may merge (2026-12-01):** Cursor rebranded under Grok Build (launch email 2026-11-30;
+CLI and TUI "now one tool"; billing not mentioned). This fallback assumes cursor-agent draws on a
+separate allowance — UNVERIFIED now. Next real `BALANCE_EXHAUSTED`: check whether the cursor re-run
+also hits a balance/402 error. If it does, the allowances are one and the fallback is dead — update
+this line and [[workflow-grok-subordinate]]. Bare `agent` on PATH resolves to grok (`~/.grok/bin/agent`); always type `cursor-agent`.
 
 ### 2a. Review packet SHAPE — codex and grok need OPPOSITE shapes
 
