@@ -123,7 +123,7 @@ def build(tool, a, prompt_text, cwd):
         env.update(HOME=str(home), PWD=str(cwd))
         argv = [os.path.expanduser("~/.grok/bin/grok"), "-p",
                 "Read ./00-BRIEF.md with read_file and carry out what it says. Print the full result to stdout.",
-                "-m", a.model, "--cwd", str(cwd), "--always-approve", "--disable-web-search",
+                "-m", a.model, "--effort", a.effort, "--cwd", str(cwd), "--always-approve", "--disable-web-search",
                 "--no-subagents", "--output-format", "streaming-json", "--tools", "read_file,grep,list_dir"]
         return argv, env, None
     if tool in ("opencode", "nim"):
@@ -329,9 +329,8 @@ def run_one(tool, a, prompt_text, argv_override=None, stdin_override=None):
                elapsed=elapsed, out_bytes=len(out), err_bytes=len(err),
                served_model=served, out=str(outdir / f"{a.name}-out.txt"),
                err=str(outdir / f"{a.name}-err.txt"), cwd=str(cwd),
-               # --effort reaches codex and un-suffixed agy only; grok --reasoning-effort and
-               # opencode's -m provider/model#variant exist but every pin was measured without them — visible, not forwarded
-               effort_applied=(tool == "codex" or (tool == "agy" and "--effort" in argv)))
+               # --effort reaches codex, grok, and un-suffixed agy; opencode -m #variant not forwarded
+               effort_applied=(tool in ("codex", "grok") or (tool == "agy" and "--effort" in argv)))
     return finish(res, outdir, a.name)
 
 
@@ -458,6 +457,7 @@ def selftest():
     (fake_home / ".grok" / "auth.json").write_text('{"fixture": true}')
     fg = fake_home / ".grok" / "bin" / "grok"
     fg.write_text('#!/bin/sh\ncase "$*" in *"--output-format streaming-json"*) ;; *) echo "other mode"; exit 0;; esac\n'
+                  'echo "$*" > "$HOME/../grok-argv-$(basename "$HOME").txt"\n'
                   'test -f "$HOME/.grok/auth.json" || { echo \'{"type":"error","message":"session expired"}\'; exit 0; }\n'
                   'test -f "$HOME/.grok/BROKE" && { echo \'{"type":"error","message":"402: usage balance exhausted"}\'; exit 0; }\n'
                   'echo \'{"type":"text","data":"Reading the brief."}\'; echo \'{"type":"tool_call","toolName":"read_file"}\'\n'
@@ -479,6 +479,8 @@ def selftest():
                       and f"HOME={Path(r['cwd']).parent / '_home_ig'}" in out and not home_after, r["status"]))
         integ.append(("grok_served", r["served_model"] == "g-served" and not out.lstrip().startswith("{"),
                       r["served_model"]))
+        av = (d / "grok-argv-_home_ig.txt").read_text()
+        integ.append(("grok_effort", " --effort medium " in f" {av} " and r["effort_applied"] is True, av[:60]))
         integ.append(("grok_turns", out.splitlines()[0] == "Reading the brief."
                       and out.splitlines()[-1].endswith(" BRIEF-BODY"), out.splitlines()[-1][-20:]))
         (fake_home / ".grok" / "auth.json").unlink()   # signed out: rc 0 + JSON error envelope
