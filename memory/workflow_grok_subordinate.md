@@ -9,7 +9,10 @@ metadata:
 > 📌 **CREDIT EXHAUSTED → cursor lane (2026-11-04):** `402 Grok Build usage balance exhausted` is a
 > billing stop, not a transient error — do not retry. Run the grok lens via cursor-agent
 > `--model grok-4.7-medium --mode ask` (owner order; [[workflow-cursor-subordinate]] GROK FALLBACK LANE)
-> until the balance is restored.
+> until the balance is restored. **Automatic since 2026-12-01 (owner order "use up grok build first, then
+> cursor-agent"):** `dispatch.py grok` names it `BALANCE_EXHAUSTED` and re-runs ONCE on that lane in the
+> same cwd; result `<name>-cursor-result.json` with `fallback_from`. `--no-fallback` stops at the status.
+> The `/grok-build:*` plugin has no fallback — re-run via dispatch.
 
 > 📌 **CLI VERSION (2026-12-01):** grok **1.0.96** at `~/.grok/bin/grok` (was 1.0.92). Patch via `grok update` — no re-bench. Every rc/edge/schema claim below stays **UNVERIFIED on 1.0.96** (measured through 1.0.13 on older builds). Canonical stamp: `~/.cursor/rulebook/memory/reference_subordinate_routing_map.md`. Log: `reference_cli_version_log.md`.
 

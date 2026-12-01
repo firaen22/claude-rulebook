@@ -195,7 +195,8 @@ re-run through `dispatch.py` before you act on it; a plugin result never stands 
 **Never:** `/grok-build:import` on a session that holds secrets or client data (it uploads the
 transcript to xAI); plugin review on a repo whose untracked, non-gitignored files hold secrets
 (each one up to 24 KB is inlined into the prompt). A 402 balance error hits both modes alike:
-fall back to `cursor-agent --model grok-4.7-medium --mode ask` ([[workflow-cursor-subordinate]]).
+fall back to `cursor-agent --model grok-4.7-medium --mode ask` ([[workflow-cursor-subordinate]]);
+`dispatch.py` does this automatically (status `BALANCE_EXHAUSTED` → one cursor re-run), the plugin does not.
 
 ### 2a. Review packet SHAPE — codex and grok need OPPOSITE shapes
 
