@@ -14,7 +14,10 @@ secrets before anything leaves the machine, and cleans up isolated HOME/dirs.
 
 Status (stdout, last line, also <outdir>/<name>-result.json):
   PASS · PONG_FAIL · EMPTY · STDOUT_ERROR · STDERR_DENIAL · RATE_LIMIT · TIMEOUT
-  LAUNCH_ERROR · ERROR · SECRET_BLOCK
+  LAUNCH_ERROR · ERROR · SECRET_BLOCK · BALANCE_EXHAUSTED (grok only)
+grok BALANCE_EXHAUSTED (xAI allowance spent) re-runs ONCE on `cursor-agent --mode ask --model
+grok-4.7-medium` in the same cwd; the last status line is then the fallback's, its result is
+<name>-cursor-result.json with fallback_from set. --no-fallback stops at BALANCE_EXHAUSTED.
 Exit code 0 only on PASS. A status is a classification of the bytes, not a diagnosis
 of the model — read <name>-err.txt / <name>-out.txt before naming a cause.
 grok runs with --output-format streaming-json: <name>-out.txt holds the answer text, one line break
@@ -46,6 +49,13 @@ RATE = re.compile(r"\b429\b|rate.?limit|quota|usage limit", re.I)   # codex: "hi
 # stderr, and a packet quoting "Usage: python3 x.py" once turned a quota error into LAUNCH_ERROR
 USAGE = re.compile(r"usage:|unrecognized|unknown (option|argument|flag|command)|conflicts with"
                    r"|(required|invalid value|unexpected argument|argument .* required)", re.I)
+# grok's xAI allowance is spent: a billing stop, not a transient error. Phrases are grok 1.0.96's own
+# billing-error strings (binary strings, 2026-12-01); no raw capture exists, so stderr, a streaming-json
+# error event and a short plain-text stdout are all checked (see balance_exhausted). No bare "402": a
+# panic at net.rs:402 is not billing. No "usage limit reached": RATE already owns throttles.
+BALANCE = re.compile(r"payment required|usage balance exhausted|out of credits|spending.limit", re.I)
+BALANCE_STRICT = re.compile(r"usage balance exhausted|out of credits|spending.limit", re.I)   # may override PASS
+GROK_FALLBACK_MODEL = "grok-4.7-medium"   # same model family on the Cursor pool (owner order 2026-11-04 / 2026-12-01)
 
 
 def _text_outside_markdown_fences(text):
@@ -129,6 +139,15 @@ def build(tool, a, prompt_text, cwd):
         for f in a.files:
             argv += ["-f", f]
         return argv, env, None
+    if tool == "cursor":
+        # grok fallback lane only (not a routable tool): read-only ask mode on the Cursor pool, run in
+        # grok's cwd. Recipe from workflow_cursor_subordinate GROK FALLBACK LANE (used live, TG-bot R12);
+        # packet STAGED like grok's — inline it would hit ARG_MAX (review 2026-12-01) and show in `ps`
+        staged = Path(cwd) / "00-BRIEF.md"
+        staged.write_text(prompt_text)
+        argv = ["cursor-agent", "-p", "--trust", "--mode", "ask", "--model", a.model, "--output-format", "text",
+                "Read ./00-BRIEF.md and carry out what it says. Do not edit any file. Print the full result to stdout."]
+        return argv, env, None
     raise SystemExit(f"unknown tool {tool}")
 
 
@@ -161,6 +180,28 @@ def unwrap_grok(out):
         elif kind == "end":
             served = ",".join(sorted(e.get("modelUsage") or {})) or None
     return "\n".join(x for x in segs if x), served
+
+
+def balance_exhausted(status, raw, out, err):
+    """grok only. raw = streaming-json bytes before unwrap. A failed run is billing when a billing phrase
+    sits in the stderr tail, in an {"type":"error"} event, or leads plain (non-JSON) stdout; a PASS only
+    when its whole short output leads with grok's own wording. Text events are never searched, so a
+    review quoting "402 Payment Required" stays what classify() said."""
+    if status in ("PASS", "PONG_FAIL", "TIMEOUT", "SECRET_BLOCK"):
+        head = next((ln for ln in out.splitlines() if ln.strip()), "")
+        return status == "PASS" and raw is out and len(out.strip()) < 300 and bool(BALANCE_STRICT.search(head))
+    if BALANCE.search("\n".join(err.splitlines()[-40:])):
+        return True
+    if raw is not out:   # JSON event stream: only error events count
+        for ln in raw.splitlines():
+            try:
+                e = json.loads(ln)
+            except ValueError:
+                continue
+            if isinstance(e, dict) and e.get("type") == "error" and BALANCE.search(ln):
+                return True
+        return False
+    return bool(BALANCE.search(next((ln for ln in out.splitlines() if ln.strip()), "")))
 
 
 def served_model(tool, err):
@@ -256,7 +297,7 @@ def run_one(tool, a, prompt_text, argv_override=None, stdin_override=None):
         rc, out, err = p.returncode, p.stdout, p.stderr
     except subprocess.TimeoutExpired as e:
         rc, out, err, timed_out = 124, e.stdout or b"", e.stderr or b"", True
-    except FileNotFoundError as e:
+    except OSError as e:   # no binary (ENOENT), argv over ARG_MAX (E2BIG), not executable: nothing launched
         rc, out, err = 127, b"", str(e).encode()
     except subprocess.CalledProcessError as e:   # build()'s seeding rsync failed → nothing launched
         rc, out, err = 127, b"", b"seed failed: " + (e.stderr or b"")
@@ -271,12 +312,17 @@ def run_one(tool, a, prompt_text, argv_override=None, stdin_override=None):
     out, err = dec(out), dec(err)
     elapsed = round(time.time() - t0, 1)
     served = served_model(tool, err)
+    raw = out
     if tool == "grok":
         (outdir / f"{a.name}-raw.json").write_text(out)
         out, served = unwrap_grok(out)
+        if out == raw:
+            out = raw   # same object: balance_exhausted reads "not JSON" from identity
     (outdir / f"{a.name}-out.txt").write_text(out)
     (outdir / f"{a.name}-err.txt").write_text(err)
     status = classify(rc, out, err, elapsed, a.timeout, timed_out, pong)
+    if tool == "grok" and rc != 127 and balance_exhausted(status, raw, out, err):
+        status = "BALANCE_EXHAUSTED"
     if home_leak:
         status = "ERROR"; res["home_leak"] = str(home)   # a PASS must never leave an auth copy behind
     res.update(status=status, rc=rc,
@@ -287,6 +333,24 @@ def run_one(tool, a, prompt_text, argv_override=None, stdin_override=None):
                # opencode's -m provider/model#variant exist but every pin was measured without them — visible, not forwarded
                effort_applied=(tool == "codex" or (tool == "agy" and "--effort" in argv)))
     return finish(res, outdir, a.name)
+
+
+def run_with_fallback(tool, a, prompt_text, fallback=True):
+    """grok first; on BALANCE_EXHAUSTED re-run ONCE on cursor-agent (Cursor pool) in the same cwd.
+    The grok attempt keeps its own <name>-result.json; the fallback writes <name>-cursor-*, and its
+    result carries fallback_from so a reader can see which pool answered. No retry of grok itself."""
+    res = run_one(tool, a, prompt_text)
+    if tool != "grok" or res["status"] != "BALANCE_EXHAUSTED" or not fallback:
+        return res
+    fb = argparse.Namespace(**vars(a))
+    fb.name, fb.model, fb.cwd = f"{a.name}-cursor", getattr(a, "fallback_model", None) or GROK_FALLBACK_MODEL, res["cwd"]
+    print(f"grok allowance exhausted -> falling back to cursor-agent --model {fb.model}", file=sys.stderr)
+    res2 = run_one("cursor", fb, prompt_text)
+    res2["fallback_from"] = {"tool": "grok", "model": a.model, "status": res["status"], "name": a.name}
+    res2["served_model_note"] = "cursor-agent prints no served model; identity rests on the requested slug"
+    res["superseded_by"] = fb.name   # a reader of <name>-result.json must find the answer that counts
+    (Path(a.outdir) / f"{a.name}-result.json").write_text(json.dumps(res, indent=1))
+    return finish(res2, Path(a.outdir), fb.name)
 
 
 def finish(res, outdir, name):
@@ -335,11 +399,27 @@ def selftest():
         ("pong_substr", A(name="ps", pong=True), "", ["sh", "-c", "read -r l; set -- $l; x=${3%%+*}; y=${3#*+}; y=${y%%\?}; echo 1$((x+y))0"], "PONG_FAIL"),   # 1<sum>0 ⊃ sum
         ("pong_prose",  A(name="pp", pong=True), "", ["sh", "-c", "read -r l; set -- $l; x=${3%%+*}; y=${3#*+}; y=${y%%\?}; echo \"The answer is $((x+y)).\""], "PASS"),
         ("stdin_path",  A(name="si"),    "x", ["sh", "-c", "cat"], "PASS"),   # codex feeds the prompt on stdin
+        # grok allowance spent (2026-12-01): both envelope positions trigger; a review quoting 402 does not;
+        # the same stderr from a non-grok tool stays ERROR; a plain 429 stays RATE_LIMIT
+        ("g_bal_stderr", A(name="gb1"),  "x", ["sh", "-c", "echo 'request error: 402 Payment Required: usage balance exhausted' >&2; exit 1"], "BALANCE_EXHAUSTED"),
+        ("g_bal_event",  A(name="gb2"),  "x", ["sh", "-c", "echo '{\"type\":\"error\",\"message\":\"You are out of credits or over your spending limit. Add credits and retry.\"}'"], "BALANCE_EXHAUSTED"),
+        ("g_quote_402",  A(name="gb3"),  "x", ["sh", "-c", "echo '{\"type\":\"text\",\"data\":\"Finding: handler returns 402 Payment Required without a body. PROCEED\"}'"], "PASS"),
+        ("o_bal_stderr", A(name="gb4"),  "x", ["sh", "-c", "echo 'request error: 402 Payment Required' >&2; exit 1"], "LAUNCH_ERROR"),  # USAGE's "required"; pre-existing
+        ("g_rate",       A(name="gb5"),  "x", ["sh", "-c", "echo 'HTTP 429 Too Many Requests' >&2; exit 1"], "RATE_LIMIT"),
+        # review 2026-12-01: a bare 402 is not billing; plain/empty/nested shapes are; a throttle is not
+        ("g_rust_402",   A(name="gb6"),  "x", ["sh", "-c", "echo 'thread main panicked at src/net.rs:402:13' >&2; exit 101"], "ERROR"),
+        ("g_quote_err",  A(name="gb7"),  "x", ["sh", "-c", "echo '{\"type\":\"text\",\"data\":\"Error: handler returns 402 Payment Required on retry. FIX\"}'"], "STDOUT_ERROR"),
+        ("g_plain_rc0",  A(name="gb8"),  "x", ["sh", "-c", "echo 'request failed: usage balance exhausted (402)'"], "BALANCE_EXHAUSTED"),
+        ("g_empty_err",  A(name="gb9"),  "x", ["sh", "-c", "echo 'out of credits or over your spending limit' >&2"], "BALANCE_EXHAUSTED"),
+        ("g_nested_evt", A(name="gb10"), "x", ["sh", "-c", "echo '{\"type\":\"error\",\"error\":{\"code\":402,\"message\":\"Payment Required\"}}'"], "BALANCE_EXHAUSTED"),
+        ("g_throttle",   A(name="gb11"), "x", ["sh", "-c", "echo 'usage limit reached, retry in 60s' >&2; exit 1"], "RATE_LIMIT"),
+        ("g_long_quote", A(name="gb12"), "x", ["sh", "-c", "head -c 400 /dev/zero | tr '\\0' x; echo; echo 'the banner says usage balance exhausted. PROCEED'"], "PASS"),
     ]
     fails = 0
     for label, a, prompt, argv, want in cases:
         stdin = "packet on stdin" if label == "stdin_path" else PROMPT_ON_STDIN if label.startswith("pong_") else None
-        got = run_one("opencode", a, prompt, argv_override=argv, stdin_override=stdin)["status"]
+        got = run_one("grok" if label.startswith("g_") else "opencode", a, prompt,
+                      argv_override=argv, stdin_override=stdin)["status"]
         ok = got == want
         fails += not ok
         print(f"  {'ok ' if ok else 'BAD'} {label:12s} want={want:13s} got={got}")
@@ -355,6 +435,10 @@ def selftest():
                                                             and "--dir" not in v
                                                             and v[-4:] == ["-f", "00-BRIEF.md", "-f", "x.md"]),
         ("nim_same_shape","nim",      A(model="m"),        lambda v, s: v[:4] == ["opencode", "run", "--standalone", "--auto"]),
+        ("cursor_ask",    "cursor",   A(model="grok-4.7-medium"), lambda v, s: v[:3] == ["cursor-agent", "-p", "--trust"]
+                                                            and v[v.index("--mode")+1] == "ask" and "--force" not in v
+                                                            and v[v.index("--model")+1] == "grok-4.7-medium"
+                                                            and v[-1].startswith("Read ./00-BRIEF.md") and "P" not in v),
     ]
     for label, tool, a, check in shape:
         cwd = d / f"_dir_{label}"; cwd.mkdir(exist_ok=True)
@@ -375,12 +459,16 @@ def selftest():
     fg = fake_home / ".grok" / "bin" / "grok"
     fg.write_text('#!/bin/sh\ncase "$*" in *"--output-format streaming-json"*) ;; *) echo "other mode"; exit 0;; esac\n'
                   'test -f "$HOME/.grok/auth.json" || { echo \'{"type":"error","message":"session expired"}\'; exit 0; }\n'
+                  'test -f "$HOME/.grok/BROKE" && { echo \'{"type":"error","message":"402: usage balance exhausted"}\'; exit 0; }\n'
                   'echo \'{"type":"text","data":"Reading the brief."}\'; echo \'{"type":"tool_call","toolName":"read_file"}\'\n'
                   'printf \'{"type":"text","data":"HOME=%s "}\\n{"type":"text","data":"%s"}\\n\' "$HOME" "$(cat ./00-BRIEF.md)"\n'
                   'echo \'{"type":"end","modelUsage":{"g-served":{"modelCalls":1}}}\'\n')
     fg.chmod(0o755)
     fo = d / "bin"; fo.mkdir(); (fo / "opencode").write_text('#!/bin/sh\nfor f in "$@"; do :; done; cat "$f"\n')
     (fo / "opencode").chmod(0o755)
+    calls = d / "cursor-calls.log"   # fake cursor-agent records argv + cwd, so "not invoked" is checkable
+    (fo / "cursor-agent").write_text(f'#!/bin/sh\necho "$(pwd -P)|$*" >> "{calls}"\necho "CURSOR-ANSWER PROCEED"\n')
+    (fo / "cursor-agent").chmod(0o755)
     os.environ["HOME"], os.environ["PATH"] = str(fake_home), f"{fo}:{real_path}"
     integ = []
     try:
@@ -397,6 +485,38 @@ def selftest():
         r = run_one("grok", A(name="iu", model="g"), "x")
         integ.append(("grok_signed_out", r["status"] == "STDOUT_ERROR" and r["served_model"] is None, r["status"]))
         (fake_home / ".grok" / "auth.json").write_text('{"fixture": true}')
+        # grok allowance spent → one cursor-agent re-run in grok's cwd, ask mode, Cursor-pool grok slug
+        (fake_home / ".grok" / "BROKE").write_text("")
+        r = run_with_fallback("grok", A(name="ifb", model="g"), "FB-BRIEF")
+        log = calls.read_text() if calls.exists() else ""
+        integ.append(("grok_fallback", r["status"] == "PASS" and r["tool"] == "cursor"
+                      and (r.get("fallback_from") or {}).get("status") == "BALANCE_EXHAUSTED"
+                      and log.count("\n") == 1 and log.startswith(r["cwd"] + "|") and r["cwd"].endswith("_dir_ifb")
+                      and "--mode ask --model grok-4.7-medium" in log and (Path(r["cwd"]) / "00-BRIEF.md").read_text() == "FB-BRIEF"
+                      and json.loads((d / "ifb-result.json").read_text())["status"] == "BALANCE_EXHAUSTED"
+                      and json.loads((d / "ifb-result.json").read_text()).get("superseded_by") == "ifb-cursor",
+                      f"{r['status']} calls={log.count(chr(10))}"))
+        # a packet over ARG_MAX must still reach cursor (staged file, short argv), never a traceback
+        calls.unlink(missing_ok=True)
+        big = "y" * 2_000_000
+        r = run_with_fallback("grok", A(name="ibig", model="g"), big)
+        log = calls.read_text() if calls.exists() else ""
+        integ.append(("grok_fb_big", r["status"] == "PASS" and len(log) < 2000
+                      and (Path(r["cwd"]) / "00-BRIEF.md").read_text() == big, f"{r['status']} argv={len(log)}"))
+        # main(): exit code, last status line and --fallback-model wiring through the real CLI path
+        calls.unlink(missing_ok=True)
+        pf = d / "pf.md"; pf.write_text("MAIN-BRIEF")
+        mp = subprocess.run([sys.executable, os.path.abspath(__file__), "grok", "--model", "g", "--prompt-file", str(pf),
+                             "--outdir", str(d / "m"), "--fallback-model", "fm-x"], capture_output=True, text=True)
+        log = calls.read_text() if calls.exists() else ""
+        integ.append(("main_fallback", mp.returncode == 0 and mp.stdout.splitlines()[-1] == "PASS"
+                      and "--model fm-x" in log, f"rc={mp.returncode} last={mp.stdout.splitlines()[-1:]}"))
+        calls.unlink(missing_ok=True)
+        r = run_with_fallback("grok", A(name="inf", model="g"), "x", fallback=False)
+        integ.append(("grok_no_fallback", r["status"] == "BALANCE_EXHAUSTED" and not calls.exists(), r["status"]))
+        (fake_home / ".grok" / "BROKE").unlink()
+        r = run_with_fallback("grok", A(name="iok", model="g"), "x")
+        integ.append(("grok_ok_no_cursor", r["status"] == "PASS" and r["tool"] == "grok" and not calls.exists(), r["status"]))
         shutil.rmtree(fake_home / ".grok" / "sessions", ignore_errors=True)
         os.environ["HOME"] = str(d / "no-such-home")   # rsync source missing → seed fails inside build()
         r = run_one("grok", A(name="is", model="g"), "x")
@@ -434,12 +554,16 @@ def main():
     ap.add_argument("--sandbox", default="read-only",
                     choices=("read-only", "workspace-write", "danger-full-access"),
                     help="codex exec sandbox (ignored for other tools)")
+    ap.add_argument("--no-fallback", action="store_true",
+                    help="grok: stop at BALANCE_EXHAUSTED instead of re-running on cursor-agent")
+    ap.add_argument("--fallback-model", default=GROK_FALLBACK_MODEL,
+                    help="cursor-agent model for the grok fallback lane")
     a = ap.parse_args()
     a.name = a.name or a.tool
     if not a.pong and not a.prompt_file:
         ap.error("--prompt-file required unless --pong")
     prompt = Path(a.prompt_file).read_text() if a.prompt_file else ""
-    res = run_one(a.tool, a, prompt)
+    res = run_with_fallback(a.tool, a, prompt, fallback=not a.no_fallback)
     sys.exit(0 if res["status"] == "PASS" else 1)
 
 
