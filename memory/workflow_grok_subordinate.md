@@ -173,8 +173,10 @@ doctrine), your user Claude skills, and `settings.local.json` permissions** by d
   is not a comparison. Run under an isolated HOME:
   ```
   mkdir -p "$TMPHOME/.grok"
-  rsync -a --exclude downloads --exclude marketplace-cache --exclude sessions \
+  rsync -a --no-specials --exclude downloads --exclude marketplace-cache --exclude sessions \
     ~/.grok/ "$TMPHOME/.grok/"        # auth.json MUST come across
+  # --no-specials: ~/.grok/agent-host-daemon holds unix sockets; macOS openrsync fails
+  # "mkstempsock: Invalid argument" when the copy's path passes 104 bytes (2026-12-02)
   HOME="$TMPHOME" ~/.grok/bin/grok -p ...
   rm -rf "$TMPHOME"                   # mktemp -d is NOT auto-cleaned
   ```

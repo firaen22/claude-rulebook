@@ -117,7 +117,10 @@ def build(tool, a, prompt_text, cwd):
         # playbook recipe: rsync the whole dir minus the heavy/irrelevant ones. A two-file
         # copy (auth.json+agent_id) worked 3x then returned "Not signed in" in 0.4s on a
         # FRESH auth.json (2026-09-22) while the real HOME answered — seed everything.
-        subprocess.run(["rsync", "-a", "--exclude", "downloads", "--exclude", "marketplace-cache",
+        # --no-specials: grok's agent-host-daemon keeps unix sockets in ~/.grok; macOS openrsync
+        # cannot recreate one whose path passes the 104-byte limit (any long --outdir) and the seed
+        # failed "mkstempsock: Invalid argument" (2026-12-02). A copied socket reaches no daemon anyway.
+        subprocess.run(["rsync", "-a", "--no-specials", "--exclude", "downloads", "--exclude", "marketplace-cache",
                         "--exclude", "sessions", str(Path.home() / ".grok") + "/", str(home / ".grok") + "/"],
                        check=True, capture_output=True)
         env.update(HOME=str(home), PWD=str(cwd))
@@ -455,6 +458,15 @@ def selftest():
     real_home, real_path = os.environ["HOME"], os.environ["PATH"]
     fake_home = d / "home"; (fake_home / ".grok" / "bin").mkdir(parents=True)
     (fake_home / ".grok" / "auth.json").write_text('{"fixture": true}')
+    # a live daemon socket deep enough that its seeded copy passes the 104-byte sun_path limit
+    # (bound by relative name, so the fixture itself is not limited): the seed must skip it
+    sockdir = fake_home / ".grok" / "agent-host-daemon" / ("d" * 90); sockdir.mkdir(parents=True)
+    import socket
+    _cwd0 = os.getcwd(); os.chdir(sockdir)
+    try:
+        _sock = socket.socket(socket.AF_UNIX); _sock.bind("daemon.sock"); _sock.close()
+    finally:
+        os.chdir(_cwd0)
     fg = fake_home / ".grok" / "bin" / "grok"
     fg.write_text('#!/bin/sh\ncase "$*" in *"--output-format streaming-json"*) ;; *) echo "other mode"; exit 0;; esac\n'
                   'echo "$*" > "$HOME/../grok-argv-$(basename "$HOME").txt"\n'
