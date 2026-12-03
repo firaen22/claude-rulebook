@@ -23,6 +23,11 @@ Edit in **`~/.cursor/rulebook/memory/`** in this order:
 
 | Date | Component | Change | Notes |
 |---|---|---|---|
+| 2026-12-04 | agy | 1.5.22 → **1.5.23** | patch; UNVERIFIED on 1.5.x |
+| 2026-12-04 | codex / grok / opencode / uv / cursor-agent | unchanged | 0.173.0; 1.0.100; 2.4.4; 0.13.12; 2026.12.02-8b70b6c |
+| 2026-12-04 | Claude Code (native) | 2.1.335 → **2.1.336** | not a routing-map subordinate |
+| 2026-12-04 | npm (global) | **failed** | EEXIST `/opt/homebrew/bin/npx`; vercel 68.2.0 |
+| 2026-12-04 | brew | node **26.14.0_1**; llhttp; ca-certificates | brew 7.0.19 |
 | 2026-12-03 | codex | 0.172.0 → **0.173.0** | MINOR; UNVERIFIED on 0.173.x |
 | 2026-12-03 | grok | 1.0.97 → **1.0.100** | patch; UNVERIFIED on 1.0.100 |
 | 2026-12-03 | opencode | 2.4.3 → **2.4.4** | patch; UNVERIFIED on 2.4.x |

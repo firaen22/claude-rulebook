@@ -1,28 +1,35 @@
 ---
 name: workflow-agy-subordinate
-description: "Playbook for calling the Antigravity CLI (`agy`, Gemini 3.8 Flash family) as a subordinate tool from Claude sessions to offload pattern-discovery and decode-reading work. Established 2026-05-20 after empirical experiment on BF67. DEFAULT 2026-10-09: gemini-3.8-flash-medium; review-dispatch pin gemini-4-neon-high (2026-11-25, owner) with the no-tool preamble and wall >=600 s, falling back on RATE_LIMIT to gemini-4-argon-medium (until Antigravity removal 2026-11-30) then gemini-4-hydrogen-medium; unstated-edge pick gemini-3.8-flash-low (3.8 also leaves Antigravity 2026-11-30 — see finding-agy-flash-38-only-catalog-2026-10-09)."
+description: "Playbook for calling the Antigravity CLI (`agy`, Gemini 4 Neon family) as a subordinate tool from Claude sessions to offload pattern-discovery and decode-reading work. Established 2026-05-20 after empirical experiment on BF67. DEFAULT 2026-12-03 (owner): gemini-4-neon-medium (3.8 Flash removed 2026-11-30); review-dispatch pin gemini-4-neon-high (2026-11-25, owner) with the no-tool preamble and wall >=600 s, falling back on RATE_LIMIT to gemini-4-argon-medium (until Antigravity removal 2026-11-30) then gemini-4-hydrogen-medium; unstated-edge pick gemini-3.8-flash-low (3.8 also leaves Antigravity 2026-11-30 — see finding-agy-flash-38-only-catalog-2026-10-09)."
 metadata: 
   node_type: memory
   type: workflow
   originSessionId: d0fc7ada-52e0-4711-bae0-899ed2f8e5ae
 ---
 
-# Calling `agy` (Gemini 3.8 Flash) as a subordinate
+# Calling `agy` (Gemini 4 Neon) as a subordinate
 
-> 📌 **CLI VERSION (2026-12-03):** agy **1.5.22** at `~/.local/bin/agy` (was 1.5.21). Patch within 1.5.x — no re-bench on 3.8 pins; metrics **UNVERIFIED on 1.5.x**. Every measured score on **3.6/3.7 Flash IDs** is **historical**; operational pins are **3.8** — canonical stamp `~/.cursor/rulebook/memory/reference_subordinate_routing_map.md` + [[finding-agy-flash-38-only-catalog-2026-10-09]]. Log: `reference_cli_version_log.md`.
+> 📌 **MODEL (2026-12-03, owner: "use neon in agy"):** default dispatch `gemini-4-neon-medium`;
+> unstated-edge exposure `gemini-4-neon-low`. Google removed Gemini 3.8 Flash and Gemini 4 Argon from
+> Antigravity on 2026-11-30: on 2026-12-03 `gemini-3.8-flash-medium` failed "not recognized" and
+> `gemini-4-argon-medium` failed with the model list. Dry-run PONG 2026-12-03 (agy 1.5.22) on
+> neon-{low,medium,high} and hydrogen-medium. Every 3.8/3.7 score below is **historical**; Neon as
+> edge-hunter is **UNVERIFIED** (one live bug-hunt 2026-12-03: PASS, 205 s, findings hand-reproduced).
+
+> 📌 **CLI VERSION (2026-12-04):** agy **1.5.23** at `~/.local/bin/agy` (was 1.5.22). Patch within 1.5.x — no re-bench on 3.8 pins; metrics **UNVERIFIED on 1.5.x**. Every measured score on **3.6/3.7 Flash IDs** is **historical**; operational pins are **Gemini 4 Neon** (2026-12-03; 3.8 removed 2026-11-30) — canonical stamp `~/.cursor/rulebook/memory/reference_subordinate_routing_map.md` + [[finding-agy-flash-38-only-catalog-2026-10-09]]. Log: `reference_cli_version_log.md`.
 
 > 📌 **CATALOG (2026-10-09; Gemini 4 added by 2026-10-23):** agy lists Gemini 3.8 Flash (`gemini-3.8-flash-{low,medium,high}`)
 > and Gemini 4 Argon (`gemini-4-argon-{low,medium,high}`).
-> **Default dispatch:** `--model gemini-3.8-flash-medium`. **Review lens (if used):**
-> `gemini-4-neon-high` with RATE_LIMIT fallback argon-medium → hydrogen-medium (pin moved 2026-11-25; see REVIEW PIN below). **Unstated-edge exposure:** `gemini-3.8-flash-low`. Re-run `agy models`
+> **Default dispatch:** `--model gemini-4-neon-medium` (2026-12-03; was 3.8-flash-medium). **Review lens (if used):**
+> `gemini-4-neon-high` with RATE_LIMIT fallback hydrogen-medium (argon removed 2026-11-30; pin moved 2026-11-25; see REVIEW PIN below). **Unstated-edge exposure:** `gemini-4-neon-low` (UNVERIFIED). Re-run `agy models`
 > before dispatch if you get unknown-model errors (3.6/3.7 may still list until EOL).
 
 > 📌 **REVIEW PIN (2026-11-25, owner): `gemini-4-neon-high` + no-tool preamble + wall ≥ 600 s** (median ~250 s, max ~376 s in w3).
 > **Basis:** NON-INFERIOR vs the former pin `gemini-4-argon-medium`, 43 vs 42 /50 (+1 [−4, +6]), one window N=5, agy 1.5.12;
 > misses P4-a more often than Argon (0/15 vs 4/5 Neon vs Argon). → [[finding-agy-gemini4-neon-review-2026-11-19]]
 > **Context:** Google Antigravity removes Argon and 3.8 Flash on **2026-11-30** ([antigravity models docs](https://antigravity.google/docs/models/)).
-> **FALLBACK on `RATE_LIMIT`, required:** (1) once `gemini-4-argon-medium` (same preamble, wall ≥ 300 s) — only until the model
-> is unavailable; (2) if that also returns `RATE_LIMIT` or `invalid model`, once `gemini-4-hydrogen-medium` (same preamble,
+> **FALLBACK on `RATE_LIMIT`, required:** once `gemini-4-hydrogen-medium` (the former first step, `gemini-4-argon-medium`, was removed
+> 2026-11-30 and fails as of 2026-12-03 — skip it) (same preamble,
 > wall ≥ 300 s). Hydrogen as review is **unmeasured** on the ledger; use as quota escape only. Record which model answered;
 > retry neither quota-hit model until the reset in the 429 message. Neon quota can exhaust quickly (~20 calls in ~37 min, w2).
 > **Supersedes pin:** argon-medium (2026-10-31) → [[finding-agy-gemini4-argon-review-pin-2026-10-31]]
@@ -196,7 +203,7 @@ metadata:
 
 ## Invocation
 ```
-agy --model gemini-3.8-flash-medium --dangerously-skip-permissions -p "<prose prompt>"
+agy --model gemini-4-neon-medium --dangerously-skip-permissions -p "<prose prompt>"
 ```
 - Returns in ~5–7s on small prompts
 - Auth: Google login via the Antigravity IDE, persists across sessions
@@ -206,7 +213,7 @@ agy --model gemini-3.8-flash-medium --dangerously-skip-permissions -p "<prose pr
   effect (3.5 vs 3.6 produced systematically different code under byte-identical prompts —
   see the 3.6 regression section — so it is not being silently ignored).
   ```
-  agy --model gemini-3.8-flash-medium -p "<prose prompt>"
+  agy --model gemini-4-neon-medium -p "<prose prompt>"
   agy models          # list callable models
   ```
   **`--effort` — VERIFIED 2026-09-22 (supersedes the earlier UNVERIFIED note):** the flag
@@ -218,7 +225,7 @@ agy --model gemini-3.8-flash-medium --dangerously-skip-permissions -p "<prose pr
   forwards `--effort` only for an un-suffixed slug and reports `effort_applied` in the
   result JSON.
   ```
-  python3 ~/.cursor/rulebook/lib/dispatch.py agy --model gemini-3.8-flash-medium \
+  python3 ~/.cursor/rulebook/lib/dispatch.py agy --model gemini-4-neon-medium \
     --prompt-file brief.md --outdir <scratch> --name a1 [--pong]
   ```
 - **Lineup snapshot 2026-07-22** (`agy models`, volatile fact — re-run before relying):
@@ -227,7 +234,7 @@ agy --model gemini-3.8-flash-medium --dangerously-skip-permissions -p "<prose pr
   `gpt-oss-120b-medium`. Measured tiers: **3.5-flash-medium** (the playbook baseline)
   and **3.6-flash-medium** (2026-07-21 N=60 probe — see regression section). Everything
   else was unmeasured as of 07-21; 3.6-low/medium/high were later measured N=140
-  (2026-07-22, see below); review-dispatch pin was **`gemini-3.8-flash-high`** (2026-10-09), then **`gemini-3.8-flash-medium`** (2026-10-16), **`gemini-4-argon-medium`** (2026-10-31), now **`gemini-4-neon-high`** (2026-11-25) with argon-medium → hydrogen-medium on `RATE_LIMIT`.
+  (2026-07-22, see below); review-dispatch pin was **`gemini-3.8-flash-high`** (2026-10-09), then **`gemini-3.8-flash-medium`** (2026-10-16), **`gemini-4-argon-medium`** (2026-10-31), now **`gemini-4-neon-high`** (2026-11-25) with hydrogen-medium on `RATE_LIMIT` (argon removed 2026-11-30).
   The claude-* / gpt-oss entries route non-Gemini models through agy — untested on this
   path; first-party Claude delegation stays on native subagents, not agy.
 - **STALE (pre-v1.1.5, corrected 2026-07-21):** the old rule "model switching only works in
@@ -325,7 +332,7 @@ Net verified findings (artifacts: `claude-code-technique/experiments/tool-compar
 ```bash
 # Prompt in a file (avoid HEREDOC + zsh-eval escaping issues)
 agy --add-dir /Users/yauch/Documents/moira/moira-web \
-    --model gemini-3.8-flash-medium \
+    --model gemini-4-neon-medium \
     --dangerously-skip-permissions \
     -p "$(cat /tmp/agy-prompt.txt)" \
     > /tmp/agy-output.txt 2>&1 &
@@ -360,7 +367,7 @@ Keep for claude:
 
 - **Analysis tasks** (read-only, expected < 60s): run sync with a `until` poll loop:
   ```bash
-  agy --model gemini-3.8-flash-medium --dangerously-skip-permissions -p "$(cat /tmp/prompt.txt)" > /tmp/out.txt 2>&1 &
+  agy --model gemini-4-neon-medium --dangerously-skip-permissions -p "$(cat /tmp/prompt.txt)" > /tmp/out.txt 2>&1 &
   PID=$!
   until ! ps -p $PID > /dev/null 2>&1; do sleep 5; done
   cat /tmp/out.txt
