@@ -1,8 +1,9 @@
 # claude-rulebook
 
-**Claude Code runtime mirror** of [`firaen22/claude-rulebook`](https://github.com/firaen22/claude-rulebook).
-**Edit doctrine in `~/.cursor/rulebook/` first** — this tree uses `~/.claude/...` paths for
-Claude Code sessions, hooks, and Obsidian sync. See **Dual home**.
+A personal rulebook for coding agents (Claude Code and Cursor): always-loaded orders,
+harness rubrics, playbooks for subordinate CLIs, skills, and tested hooks.
+It lives in two clones of this one repo: **edit in `~/.cursor/rulebook/` first**;
+`~/.claude/` is the path-rewritten mirror Claude Code loads. See **Dual home**.
 
 This is a working corpus, not a distribution. It is published so the rules can be
 read, argued with, and borrowed from; it is not packaged for drop-in use, and some
@@ -34,11 +35,12 @@ The core rules it carries, in one line each:
 |---|---|
 | [`CLAUDE.md`](CLAUDE.md) | Always-loaded orders + routing table. 100-line hard ceiling. |
 | [`harness/`](harness/) | **Mirrored doctrine** from `~/.cursor/rulebook/harness/` — edit the Cursor tree first, then mirror here. Numbered by situation: `10-orchestration` … `50-letter-to-future-sessions`. `00-DIAGNOSIS` is frozen history. |
-| Skill caches | `~/.claude/skills/` on disk (mirror of `~/.cursor/skills/`). Not a `skills/` directory inside this repo. Harness wins on conflict (R8). |
-| [`memory/`](memory/) | Global reference and workflow files: subordinate playbooks (codex, agy, grok, opencode, spawned sessions), routing map, tool gotchas. |
+| [`skills/`](skills/) | Versioned copies of the skills. The copies sessions load live in `~/.cursor/skills/` (edit there) and `~/.claude/skills/` (mirror), and can be ahead of these. Harness wins on conflict (R8). |
+| [`memory/`](memory/) | Global reference and workflow files: subordinate playbooks (codex, agy, grok, opencode, cursor, fable, colab-inkling, spawned sessions), the routing map, tool gotchas, and dated `finding-*` records. |
 | [`memory/reference_cursor_composer_execution.md`](memory/reference_cursor_composer_execution.md) | Canonical **Cursor User Rule** text for Composer execution (repro, oracle, two-attempt loop cap). Not loaded by Claude Code — paste into Cursor Settings → Rules. |
 | [`hooks/`](hooks/README.md) | The executable side — commit gates, a credential-destruction gate, compaction observability, and the mutation-validated verification harnesses under [`hooks/harness/`](hooks/harness/README.md) (contract suites, passive VOID reconciliation, an experiment pre-registration floor gate). Has its own README; read it before registering anything. |
-| [`lib/`](lib/) | Shared helpers. Only `grok_preflight.py` is versioned. |
+| [`lib/`](lib/) | Shared helpers: `dispatch.py` (one wrapper for every subordinate CLI: a named status, a secret scan before send, isolated HOME; `--selftest`), `grok_preflight.py`, `keypool.py` (API-key pool loader), `debt-scan.mjs` (read-only tech-debt scan). |
+| [`scripts/`](scripts/), `compact-context-monitor.sh` | Colab helpers for the inkling subordinate; a Stop hook that prompts compaction at ~50% context. |
 | [`settings.example.json`](settings.example.json) | Hook registration template. The real `settings.json` is machine-specific and deliberately untracked. |
 
 `.gitignore` is a **whitelist** — `*` then explicit negations. Sessions, caches,
@@ -81,12 +83,12 @@ supersede an earlier entry by name.
 | Role | Path |
 |------|------|
 | **Edit doctrine** | `~/.cursor/rulebook/` |
-| **This clone** | `~/.claude/` — path-rewritten mirror for Claude Code + `sync-to-obsidian.sh` |
-| **After edits** | Copy changed harness/memory to here before CC-only work; Obsidian sync reads `~/.cursor/rulebook/` for doctrine |
+| **Mirror clone** | `~/.claude/` — path-rewritten mirror for Claude Code + `sync-to-obsidian.sh` |
+| **After edits** | Copy changed harness/memory/lib files to the mirror before Claude Code work; Obsidian sync reads `~/.cursor/rulebook/` for doctrine |
 
 ## Opus Pack promotion (distilled skills only)
 
-Ship shared skills via PR to [`firaen22/opus-pack`](https://github.com/firaen22/opus-pack) (`ops-pack/skills/`, version bump) — not by publishing this whole corpus. Dev copies: `~/.cursor/skills/` → mirror `~/.claude/skills/`. Details in `~/.cursor/rulebook/README.md`.
+Ship shared skills via a PR from the fork [`firaen22/opus-pack`](https://github.com/firaen22/opus-pack) to [`S-E-C-C/skills`](https://github.com/S-E-C-C/skills) (`ops-pack/skills/`, with a version bump), not by publishing this whole corpus. Dev copies: `~/.cursor/skills/` → mirror `~/.claude/skills/`.
 
 ## Using any of this
 
@@ -98,9 +100,10 @@ Read before borrowing. Specifically:
   its test script before registering it — `hooks/README.md` says how, and the
   install-gate discipline in `skills/operational-rigor` is there for a reason.
 - **Some skills are domain-specific** to work unrelated to Claude Code technique
-  (`aia-eclaims`, `bazi-ziwei-lesson-notes`, `native-engine-parity-decoding`). The
-  general ones are `operational-rigor`, `delegation-and-review`, `cross-model-review`,
-  `ground-truth-gates`, `skill-authoring`, `skill-vetting`.
+  (`aia-eclaims`, `bazi-ziwei-lesson-notes`, `logic-matching`,
+  `native-engine-parity-decoding`). The core general ones are `operational-rigor`,
+  `delegation-and-review`, `cross-model-review`, `ground-truth-gates`,
+  `skill-authoring`, `skill-vetting`.
 - **Numbers go stale.** Where a file cites a measurement, it names the date and the N.
   Re-measure before relying on one; model names and tool behaviour especially.
 
