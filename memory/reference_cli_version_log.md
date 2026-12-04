@@ -23,6 +23,14 @@ Edit in **`~/.cursor/rulebook/memory/`** in this order:
 
 | Date | Component | Change | Notes |
 |---|---|---|---|
+| 2026-12-05 | codex | 0.173.0 → **0.174.0** | MINOR; UNVERIFIED on 0.174.x |
+| 2026-12-05 | agy | 1.5.23 → **1.5.24** | patch; UNVERIFIED on 1.5.x |
+| 2026-12-05 | uv | 0.13.12 → **0.13.13** | `uv self update` |
+| 2026-12-05 | grok / opencode | unchanged | 1.0.100; 2.4.4 |
+| 2026-12-05 | Claude Code (native) | 2.1.336 → **2.1.337** | not a routing-map subordinate |
+| 2026-12-05 | cursor-agent | 2026.12.02-8b70b6c → **2026.12.04-3564be9** | not a routing-map subordinate |
+| 2026-12-05 | npm (global) | vercel **68.6.0**; firebase **15.38.1** | `npm update -g` OK |
+| 2026-12-05 | brew | gh, ggml, libffi, mpg123, xz, z3 | brew 7.0.19 |
 | 2026-12-04 | agy | 1.5.22 → **1.5.23** | patch; UNVERIFIED on 1.5.x |
 | 2026-12-04 | codex / grok / opencode / uv / cursor-agent | unchanged | 0.173.0; 1.0.100; 2.4.4; 0.13.12; 2026.12.02-8b70b6c |
 | 2026-12-04 | Claude Code (native) | 2.1.335 → **2.1.336** | not a routing-map subordinate |
