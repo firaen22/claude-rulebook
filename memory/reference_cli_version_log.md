@@ -23,6 +23,9 @@ Edit in **`~/.cursor/rulebook/memory/`** in this order:
 
 | Date | Component | Change | Notes |
 |---|---|---|---|
+| 2026-12-08 | grok | 1.0.104 → **1.0.106** | patch; UNVERIFIED on 1.0.106; Grok Build CLI |
+| 2026-12-08 | npm (global) | vercel **68.6.0→68.7.0**; firebase **15.38.1** | `npm update -g` |
+| 2026-12-08 | codex / opencode / agy / uv / claude / cursor-agent / brew | unchanged | fleet already latest; brew no upgrades |
 | 2026-12-07 | codex / grok / opencode / agy / uv / claude / cursor-agent | unchanged | fleet already latest |
 | 2026-12-07 | npm (global) | vercel **68.6.0**; firebase **15.38.1** | `npm update -g` refresh |
 | 2026-12-07 | brew | llvm **23.1.7_1**; simdjson **5.4.1**; z3 **5.5.0** | brew 7.0.19 |
