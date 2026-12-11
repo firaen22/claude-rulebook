@@ -16,7 +16,7 @@ metadata:
 > neon-{low,medium,high} and hydrogen-medium. Every 3.8/3.7 score below is **historical**; Neon as
 > edge-hunter is **UNVERIFIED** (one live bug-hunt 2026-12-03: PASS, 205 s, findings hand-reproduced).
 
-> 📌 **CLI VERSION (2026-12-11):** agy **1.5.28** at `~/.local/bin/agy` (was 1.5.27). Patch within 1.5.x — no re-bench on 3.8 pins; metrics **UNVERIFIED on 1.5.x**. Every measured score on **3.6/3.7 Flash IDs** is **historical**; operational pins are **Gemini 4 Neon** (2026-12-03; 3.8 removed 2026-11-30) — canonical stamp `~/.cursor/rulebook/memory/reference_subordinate_routing_map.md` + [[finding-agy-flash-38-only-catalog-2026-10-09]]. Log: `reference_cli_version_log.md`.
+> 📌 **CLI VERSION (2026-12-12):** agy **1.5.29** at `~/.local/bin/agy` (was 1.5.28). Patch within 1.5.x — no re-bench on 3.8 pins; metrics **UNVERIFIED on 1.5.x**. Every measured score on **3.6/3.7 Flash IDs** is **historical**; operational pins are **Gemini 4 Neon** (2026-12-03; 3.8 removed 2026-11-30) — canonical stamp `~/.cursor/rulebook/memory/reference_subordinate_routing_map.md` + [[finding-agy-flash-38-only-catalog-2026-10-09]]. Log: `reference_cli_version_log.md`.
 
 > 📌 **CATALOG (2026-10-09; Gemini 4 added by 2026-10-23):** agy lists Gemini 3.8 Flash (`gemini-3.8-flash-{low,medium,high}`)
 > and Gemini 4 Argon (`gemini-4-argon-{low,medium,high}`).
