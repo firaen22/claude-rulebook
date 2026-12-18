@@ -14,7 +14,7 @@ metadata:
 > same cwd; result `<name>-cursor-result.json` with `fallback_from`. `--no-fallback` stops at the status.
 > The `/grok-build:*` plugin has no fallback — re-run via dispatch.
 
-> 📌 **CLI VERSION (2026-12-14):** Grok Build CLI **grok 1.0.112** at `~/.grok/bin/grok` (was 1.0.106). Patch via `grok update` — no re-bench. Every rc/edge/schema claim below stays **UNVERIFIED on 1.0.112** (measured through 1.0.13 on older builds). Canonical stamp: `~/.cursor/rulebook/memory/reference_subordinate_routing_map.md`. Log: `reference_cli_version_log.md`.
+> 📌 **CLI VERSION (2026-12-19):** Grok Build CLI **grok 1.0.116** at `~/.grok/bin/grok` (was 1.0.112). Patch via `grok update` — no re-bench. Every rc/edge/schema claim below stays **UNVERIFIED on 1.0.116** (measured through 1.0.13 on older builds). Canonical stamp: `~/.cursor/rulebook/memory/reference_subordinate_routing_map.md`. Log: `reference_cli_version_log.md`.
 
 Grok CLI (`~/.grok/bin/grok`, **v1.0.13 (5e9a58528b76) as of 2026-08-31** — was v1.0.5; every rc/signature claim below is version-bound, re-probe before trusting) as a subordinate.
 Evidence for every number here: [[finding-grok-cli-bench-2026-08-23]],
