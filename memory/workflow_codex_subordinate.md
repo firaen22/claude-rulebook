@@ -268,7 +268,25 @@ codex's own account of itself:
 - **Big prompts (>~10KB) via stdin `-`, not argv**: `cat prompt.txt | codex exec
   -m gpt-5.6-luna --skip-git-repo-check -s read-only -o last.txt - > out.txt 2>&1`.
   `-s read-only` for reviews, `-s workspace-write` for implementation.
-- 🔴 **The 79KB inline-packet ceiling is v0.144.4's and does NOT hold on v0.149.0.**
+- 🟢 **UPDATE (2026-12-19, codex-cli 0.179.0, `gpt-6.1-sol`, effort medium): the 45KB
+  preamble-only failure below did NOT reproduce on one packet; 32KB was not retested.** One no-tools stdin review
+  packet (empty cwd, `-s read-only`) at **16217 / 31651 / 44955 bytes** gave a complete
+  findings list in every run: 4/4 at 44955 B, 4/4 at 31651 B, 4/4 at 16217 B. Each answer was
+  the final `codex` turn, every line a whole `file:line - mechanism - fix` record, no contract
+  labels, and stated the planted bug's wrong result (`fees.js:14`, `feeFor(5,1000)` returns 1
+  not 0) — checked by `audit.py` over all 12, with a self-test that its checks reject stubs,
+  denials, echoed prompts and lowercase contract blocks. Half the runs had AGENTS.md §1 removed; that
+  factor is weak (shared CODEX_HOME state, N=2 per cell) and made no visible difference.
+  So **a ~45KB inline review packet can work on this setup; it is not a measured limit.**
+  Only 44955 B retested an old failure size; 31651 B is below August's 32/33KB failure
+  points, so it says nothing about them.
+  Other packet contents, tool-using reviews, luna and **≥51KB are unmeasured** — the ≥51KB
+  total-silence result below still stands. The marker check below still applies.
+  Evidence: `finding_codex_contract_cliff_2026-12-19.md`, harness
+  `claude-code-technique/experiments/codex-contract-cliff-2026-12-19/`.
+- 🔴 **Measured 2026-08-28 on v0.149.0 / luna / effort high (the 45KB point is not
+  reproduced on 0.179 / sol / medium, see above; 32/33KB and ≥51KB are not retested):
+  the 79KB inline-packet ceiling is v0.144.4's and does NOT hold on v0.149.0.**
   Measured 2026-08-28 on v0.149.0, same flags, `reasoning_effort=high`: **63KB and 55KB
   and 54KB each produced NO assistant turn at all** — stdout ends at the echoed prompt,
   no `codex` marker, no `tokens used`, `-o` never written, rc=0. Interleaved controls the
