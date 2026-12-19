@@ -61,6 +61,8 @@ Codex CLI (`/Users/yauch/.local/bin/codex`, v0.153.4 as of 2026-09-06; playbook 
 - Sandbox modes: `read-only` (default) | `workspace-write` (workdir + /tmp + $TMPDIR writable) | `danger-full-access`.
 - **Vision / image input:** `-i, --image <FILE>...` attaches images. **GOTCHA (verified 2026-06-02):** the flag is greedy (`<FILE>...`), so a positional prompt placed AFTER `-i` is consumed as a second image path → codex falls back to reading the prompt from stdin and errors "No prompt provided via stdin." Fix: pipe the prompt via stdin — `echo "<prompt>" | codex exec -m gpt-5.6-luna --skip-git-repo-check -i img.png` (or put the prompt before `-i`). Confirmed reading a controlled screenshot (random token + number + status) exactly. Use for OCR, screenshot-to-bug, diagram/chart reads. Multiple `-i` flags work for A/B comparison (`... -i img1 -i img2 -`, prompt via stdin) — a viable vision-REVIEW mode, but codex's vision has blind spots (it missed edge arcs agy caught); adjudicate any vision disagreement against a pixel crop, never on one model's read.
 - Cross-model code review: `codex exec review` / `codex review`.
+  Reviewing an experiment's grader/audit: grade structured output, not prose regexes, and stop at 2–3 rounds once
+  only audit-hardening FIX items remain → [[feedback_review_regex_audit_loop]] (6 rounds, 0 dual PROCEED, 2026-12-19).
 - Must be in a trusted dir OR pass `--skip-git-repo-check`.
 - **Wrapper (2026-09-22, rulebook `8423af8`):** `python3 ~/.cursor/rulebook/lib/dispatch.py codex
   --model gpt-6-sol --effort medium --prompt-file brief.md --outdir <scratch> --name c1
