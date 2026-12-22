@@ -18,7 +18,7 @@ between the two, **this table wins**.
 | `10-orchestration.md` | YES for §0 facts | Update tool/model availability when VERIFIED changed (a probe failed / harness offers different models). Routing-table strategy changes: ASK USER. |
 | `20-judgment-rubrics.md` | NO thresholds; YES examples | Numeric thresholds (retry cap 2, ~3× scope, 20% spot-check) changed only with user sign-off. ADDING a good/bad example from a real session: autonomous, append-only. |
 | `30-delegation-templates.md` | YES, append-only | Add a template or a field; never delete the "report failure honestly" or edge-case lines. Structural rewrite: ASK USER. |
-| `50-letter-to-future-sessions.md` | Handoff section only | §Handoff is a live scratch area — update freely. The letter body is frozen like the diagnosis. |
+| `50-letter-to-future-sessions.md` | Handoff section only | §Handoff is a live scratch area — update freely. The rest was condensed 2026-12-22 on the owner's order; further changes: ASK USER. |
 | `40-maintenance.md` (this file) | YES wording; **ASK USER** for new standing orders / thresholds | Governs itself — the gap that let the 2026-08-27 compression add a §3 standing rule with no permission bit (found by me and independently by a cross-model review, 2026-08-28). Autonomous: rewording, fixing a broken pointer, correcting a demonstrated factual error, adding an incident to an EXISTING rule. ASK USER: any NEW standing order, any numeric threshold, any §1 row change. **Compression is not a rule-addition channel** — if a compression finds an order with no home, draft it, ASK USER in the same turn, and leave it unapplied until approved (row reworded 2026-09-02 on user sign-off; the old "add it and say so" contradicted this row's own ASK USER). |
 | `41-file-registry.md` | YES, append/update per file | Evidence layer for this table: port history, size ledgers, probe verdicts. Update its entry in the SAME session as any port/extraction/probe touching a registered file. Never write an order here that isn't in §1. |
 | `~/.claude/harness/LESSONS.md` | YES — this is YOUR file | See §3. Create it on first lesson. |
@@ -51,9 +51,9 @@ between the two, **this table wins**.
 2. Make the edit.
 3. Read the file back; check the edit landed AT THE LOCUS the diagnosis named (grep
    that bullet/row/identifier — unchanged means the fix missed, as the 2026-09-02
-   CLAUDE.md patch did) and broke no adjacent text. If a table row changed, run the
-   §4 `awk` row check on the file before reporting — a correction once took a row
-   from 140 to 171 fields.
+   CLAUDE.md patch did) and broke no adjacent text. If a table row changed, run
+   `check_density.py` (§4) before reporting. It covers CLAUDE.md and `harness/*.md`; for
+   any other file: `awk '/^[[:space:]]*\|/ {print NF}' FILE | sort -rn | head -3` (limit 150).
 4. If the file is referenced by CLAUDE.md and you renamed/moved it — you almost
    certainly shouldn't have. Restore from backup.
 
@@ -80,125 +80,51 @@ an entry (this replaces scattering lessons across chat and random memory files):
 ```
 
 Rules for LESSONS.md:
-- Append-only between compressions. Never edit old entries except (a) Status and
-  (b) the Destination quote line that setting `applied-on` requires. Compression-log
-  lines in the header may be annotated when a later compression falsifies them;
-  lesson entries themselves stay append-only.
-- A lesson proposing a CLAUDE.md/threshold change stays `noted` until the user
-  approves — surface pending ones when relevant, don't nag every session.
-- If the same lesson recurs 3 times, that's no longer a note — promote it: draft
-  the rule edit and ask the user in the current session.
-- **Never write "applied" from memory — grep the claimed destination and quote the
-  operative sentence in the same edit.** Mechanics: grep the exact destination
-  PATH the claim names (not the whole tree — a hit elsewhere proves nothing about
-  the claim); the operative sentence is the imperative rule text itself, never a
-  heading or a back-reference; ZERO matches blocks the status change — the entry
-  stays un-applied and says so. This binds FOUR moments: logging a new instance
-  on a counter, setting `applied-on`, writing or updating a closed-counter stub
-  (its "Live at" list needs the same quotes), and moving an entry in a
-  compression. Runnable form:
-  ```
-  rg -n '<distinctive phrase from the prescription>' <claimed-file>   # zero hits = NOT applied
-  ```
-  ⚠️ **Zero hits has TWO causes — rule out the second before writing "NOT applied":**
-  the rule really is absent, OR your quoted phrase spans a LINE WRAP and no
-  line-oriented matcher can see it. Rules files are hard-wrapped at ~80 cols, so any
-  quote longer than a few words is likely to straddle a break. Caught 2026-08-28 on
-  this very rule: a destination that WAS live grepped 0. Confirm a zero before acting:
+- Append-only between compressions, except Status and the Destination line. A
+  compression-log line in the header may be annotated when a later check falsifies it.
+- A lesson proposing a CLAUDE.md or threshold change stays `noted` until the user
+  approves. Mention pending ones when relevant, not every session.
+- Recurs 3 times → draft the rule edit and ask the user in the current session.
+- **Never write "applied" from memory.** Grep the exact file the claim names and paste
+  the operative sentence (the imperative itself, not a heading) with the date. This
+  binds logging a counter instance, setting `applied-on`, writing or updating a closed-counter stub,
+  and moving an entry. A false "applied" silently disables promotion.
+- **Zero hits has two causes:** the rule is absent, or the phrase spans a line wrap.
+  Rule out the second before writing "NOT applied":
   ```
   python3 -c "import re,sys; print(re.sub(r'\s+',' ',open(sys.argv[1]).read()).count(sys.argv[2]))" <file> '<phrase>'
-  rg -n 'LESSONS\.md' ~/.claude/skills ~/.claude/harness ~/.claude/memory   # find back-references before a move
   ```
-  A destination edited by ANOTHER session between your grep and your write is the
-  known hole (it happened 2026-08-28: a section verified hours earlier had been
-  deleted by a commit made the same morning) — the grep certifies the moment it
-  ran, so quote what you saw AND the date. A counter that BELIEVES its rule is already applied never promotes,
-  so a false "applied" does not merely mislead a reader — it disables the promotion
-  mechanism silently. Incident: the "read-only instruction is not a control" counter
-  simultaneously undercounted (2 logged, 3 real) and claimed `delegation-and-review`
-  as its destination while the rule's operative clause (`isolation: 'worktree'`)
-  appeared in NO rules file; the two errors
-  masked each other and the promotion ran a month late, only because an audit
-  tripped over it. Both prior compressions overclaimed the same way — see the
-  ⚠️ CORRECTED 2026-08-26 block in the LESSONS.md header and the archive's
-  compression banners (NOT this file's §4, which covers ceilings only). Corollary —
-  NO exemptions, "pre-existing" included: when an archived entry is back-referenced
-  BY a rules file, re-point that reference in the same edit; a reverse-sweep hit
-  waved through as "not caused by my move" is still an unrepaired pointer (it
-  happened 2026-08-29). `LESSONS.md` → `LESSONS-archive.md` pointers rot the moment
-  the entry moves.
+- Before moving an entry, find back-references and re-point them in the same edit, even
+  ones that were already broken:
+  `rg -n 'LESSONS\.md' ~/.claude/skills ~/.claude/harness ~/.claude/memory`
 
 ## §4 — Growth limits and compression
 
-- LESSONS.md: compress when >150 lines or >20 entries. Compression = merge
-  duplicates, promote recurring items to rule-change proposals, move applied/dead
-  entries to `LESSONS-archive.md`. Never compress unapplied `noted` entries away.
-- Global CLAUDE.md: hard ceiling 100 lines. If an addition would exceed it,
-  something else must move to a harness/memory file first.
-- Harness files: soft ceiling ~200 lines each. Past that, split — don't summarize
-  away examples (examples are the load-bearing part for weaker readers).
-- **The line ceilings bind RULES files.** Evidence layers are exempt from the LINE
-  ceiling only, and the exempt list is CLOSED: exactly `LESSONS-archive.md` and
-  `41-file-registry.md`. Adding a file to it is a user decision (ASK USER, like a
-  threshold change) — a session may never self-declare a bloated rules file
-  "evidence" to dodge the ceiling. Both are append-only history a strong reader
-  opens on demand; truncating them destroys the provenance they exist to hold. The
-  exemption is conditional: an evidence file may carry NO order that isn't in a
-  rules file. Spot-check by sampling imperative sentences and finding each one's
-  rules-file home (2026-08-26 review: 5 samples per file, all homed) — a sample
-  can only FIND a violation, never prove absence, so treat any hit as decisive and
-  a clean sample as absence-of-evidence. If an order has no home, the fix is to add
-  it to the rules file, not to obey the evidence file. Both density twins still apply — exempt from the line count is not
-  exempt from measurement.
-- **Every line ceiling above has two density twins.** A file inside its line ceiling
-  but past either one has evaded the gate, not passed it. Wrapping prose to more
-  lines is never the fix; moving history to an evidence file is.
-  1. **Prose: ~13 words/line, measured over NON-TABLE, non-blank lines.**
-     Calibrated to this exact command on 2026-08-26: corpus runs 8.9–12.1 (rules
-     files 8.9–11.0; the 2026-07 defect measured 64). A threshold quotes the command
-     that measures it — re-measure the corpus if you change the command. Run
-     exactly, replacing only FILE (keep the quotes):
-     `python3 -c "L=[x for x in open('FILE') if x.split() and not x.lstrip().startswith('|')]; w=sum(len(x.split()) for x in L); print(len(L), w, round(w/max(len(L),1),1))"`
-  2. **Tables: ~150 fields in any single row** (awk NF counts words PLUS the `|`
-     delimiters — a hair strict, never lenient; a row near the boundary can be
-     re-counted by hand). Rows cannot wrap, so they are invisible to a line count
-     AND they drag the file average — measure them separately, never as an excuse
-     to skip measuring. Run exactly, replacing only FILE:
-     `awk '/^[[:space:]]*\|/ {print NF}' "FILE" | sort -rn | head -3`
-  A row past 150 is narrating history, not stating a rule: move the history to an
-  evidence file and leave the standing rule. This is calibrated, not arbitrary —
-  `40-maintenance.md` hid 6,605 words behind 103 lines for a month (64 w/line, one
-  row at **2,716 fields** = 2,712 words) until the 2026-08-26 split into
-  `41-file-registry.md`. Run the `awk` above for today's longest row — never cite a
-  number here (the one this sentence carried went stale twice in one day, 2026-08-29);
-  150 clears every real rule while firing on that defect 18× over.
-- MEMORY.md index: one line per memory; a NEW or EDITED line is ≤150 characters
-  (owner-set 2026-09-02, prospective). Content in memory files only. Check the lines
-  you touched against the pre-edit backup — a hit is a trim into the topic file, not a
-  wrap; untouched legacy lines are separate debt (`41-file-registry.md`, Memory files):
-  `diff -u <backup> MEMORY.md | awk '/^\+[^+]/{s=substr($0,2); if(length(s)>150) print length(s)": "s}'`
-  (macOS `awk` counts BYTES whatever the locale — an em-dash is 3 — so it fires a
-  little early on CJK/punctuation-heavy lines; that direction never misses one.)
-- Cadence: no scheduled maintenance. Compress on threshold-hit only. Do not
-  "tidy" these files as a side quest during other work (R3: surgical changes).
+- LESSONS.md: compress at >150 lines or >20 entries. Merge duplicates, propose recurring
+  ones as rules, move applied/dead entries to `LESSONS-archive.md`. Never compress away
+  an unapplied `noted` entry.
+- Global CLAUDE.md: hard ceiling 100 lines. If an addition would exceed it, move something
+  out first.
+- Harness files: soft ceiling ~200 lines. Past that, split, or cut history. Keep the
+  examples that show how a rule is applied.
+- Exempt from the LINE ceiling only, CLOSED list: `LESSONS-archive.md` and
+  `41-file-registry.md`. Adding a file is a user decision. An evidence file carries no
+  order that is missing from a rules file; if you find one, add it to the rules file.
+- **Density twins, enforced by `check_density.py`:** prose averages ≤13 words per line
+  across a file, any table row ≤150 fields. Wrapping to more lines is never the fix; move history out.
+  `python3 ~/.claude/hooks/harness/cache_gate/check_density.py`
+- MEMORY.md index: one line per memory; a new or edited line is ≤150 characters. Content
+  lives in the memory file. Untouched older lines are separate debt.
+- No scheduled maintenance, and no tidying as a side quest (R3). A restructure needs the
+  user's order.
 
-## §5 — Staleness checks (cheap, do when touched — not on a schedule)
+## §5 — Staleness and write-back
 
-When a session actually USES a subordinate CLI or model route and it errors
-unexpectedly: probe (`codex exec --skip-git-repo-check "PONG"` etc.), and if the
-tool changed/vanished, update `10-orchestration.md` §0 + the relevant playbook,
-with the date and the probe output as evidence. Never delete the old line —
-strike it through with the replacement beside it, so the next reader sees the
-change happened rather than silently different advice.
-
-**Quick-card write-back:** whenever an edit to a subordinate playbook or a new
-finding changes DISPATCH BEHAVIOR (invocation syntax, a trap and its fix, model
-choice, a routing or verification rule), update the matching line in
-~~`~/.claude/skills/subordinates/SKILL.md`~~ `~/.claude/skills/delegation-and-review/SKILL.md`
-(merged 2026-07-07) in the same session. The same rule covers the other three
-skill caches registered in §1 when their harness sources change. The card is a cache;
-a stale cache silently overrides the corrected playbook because it loads first.
-Load order is why you refresh in-session; it never changes precedence — on a live
-conflict R8 still applies (the harness wins, LESSONS gets the entry), and a loaded
-cache is not a license to skip its source. Evidence, N counts, and history stay in
-the playbooks — the card gets only the changed operational line.
+- A CLI or model route errors unexpectedly → probe it. If the probe shows the tool
+  changed or vanished, update its playbook and, if §0 of `10-orchestration.md` names it,
+  that section too, with the date and the probe output. Replace the stale line; git history keeps the
+  old one.
+- A change to a harness source or playbook that alters DISPATCH BEHAVIOR (syntax, a trap,
+  model choice, a routing or verification rule) updates the matching line of its skill
+  cache (§1) in the same session: a stale cache loads first and hides the correction. On
+  a live conflict the harness wins (R8).

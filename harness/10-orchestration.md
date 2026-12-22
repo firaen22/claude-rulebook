@@ -1,226 +1,134 @@
 # Model Orchestration Guide
 
-For the main-session model (you) deciding who does what. Written 2026-07-03 against
-the tools verified present that day. **§0 tells you how to re-verify — do that
-instead of trusting this file if anything errors.**
+Who does what, and how work is dispatched and accepted. The live tool list always
+beats this file: if they disagree, follow the tools, then fix §0 (`40-maintenance.md` §1).
 
-## §0 — What is actually available (verify, don't assume)
+## §0 — What is available (checked 2026-12-22)
 
-**Internal (Agent tool):** `model` parameter accepts `sonnet`, `opus`, `haiku`, and
-(availability varies by session/plan) `fable` (Fable default `effort: "medium"` — owner order
-2026-11-06; see `memory/workflow_fable_subordinate.md`). **Omitting `model:` is not neutral,
-and the served tier is not a nameable default:** measured 2026-09-11 an omitted
-`model:` served `haiku` — NOT §2's `sonnet`, NOT the orchestrator's model — and the
-subagent `.meta.json` then had no `model` key. When identity is load-bearing (§5),
-pass `model:` ON THIS CALL and read the served id back (§5); omitting is not a default.
-Agent types that matter:
-- `Explore` — read-only search/scan. Cheapest way to answer "where is X / what does
-  the codebase do about Y". Cannot edit.
-- `general-purpose` — multi-step tasks with full tools, including edits.
-- `Plan` — read-only architecture/planning.
-- `agent-skills:code-reviewer` / `security-auditor` / `test-engineer` — review roles.
-- `claude-code-guide` — questions about Claude Code/API itself.
+**Agent tool.** `model:` accepts `haiku`, `sonnet`, `opus`, `fable`. Always pass it:
+what an omitted `model:` serves has varied (2026-09-11: `haiku`). Fable: `effort:
+"medium"` unless the owner says otherwise (`memory/workflow_fable_subordinate.md`).
+- `Explore` — read-only search: "where is X", "who calls Y".
+- `Plan` — read-only architecture.
+- `general-purpose` — full tools, CAN edit. Also the reviewer: no dedicated review type
+  was offered on that date, so use a fresh one with template T5 (`30-delegation-templates.md`).
+- `claude-code-guide` — questions about Claude Code or the API.
 
-**External CLIs (Bash) — FIVE, not three:** `codex`, `agy`, `grok`, `opencode`, and
-NIM (a model backend, not an agent — direct curl, or via opencode when edits are
-needed). Their slugs, review pins, the (PROVISIONAL) within-codex `gpt-6-astra`
-exceptions, the traps that bite before you read them (grok ingests `~/.claude` unless
-HOME is isolated; opencode's `$PWD` is not its cwd; an empty return is never "no
-findings"), and the 5-second re-verify probe for each CLI live in
-`~/.claude/memory/workflow_*.md` + `reference_subordinate_routing_map.md`
-(+ `reference_nim_via_opencode.md`; the map WINS over §2 on executor choice) — open
-the relevant one and run its probe before batch-dispatching. Two harness-execution
-facts not in those files (measured 2026-09-02): **Bash cwd resets
-to the project dir after every call** — `cd` does not carry; use absolute paths or
-`git -C <abs>`. **A subagent's CLAUDE.md + skill list is the parent's LAST
-system-prompt rebuild** (`/compact` refreshes it), not session start — a before/after
-subagent experiment records which rebuild each arm inherited.
+**External CLIs (Bash):** `codex`, `agy`, `grok`, `opencode`, `cursor-agent`, plus NIM (a
+model backend, not an agent). Pins, traps and probes live in
+`~/.claude/memory/reference_subordinate_routing_map.md` and the `workflow_*.md` playbook
+for each. Open the playbook and run its probe before dispatching.
 
-If this file's tool list disagrees with what the harness offers you, the harness
-wins — then update this file per `40-maintenance.md`.
+**Shell facts.** `cd` carries between calls only in the main session, and only inside the
+project. Never rely on it in a subagent. Use absolute paths or `git -C <abs>` in both. A
+subagent sees the CLAUDE.md and skill list from the parent's last system-prompt
+rebuild (measured 2026-09-02), so an edit made this session may not reach it: put new
+rules in the prompt.
 
-## §1 — The commander does not enter the field
+## §1 — What stays in the main conversation
 
-The main conversation is the scarcest resource: it holds the user's intent, the
-decision history, and the acceptance gates. Every raw file dump or subordinate
-transcript that lands in it displaces judgment.
+It holds the user's intent, the decisions and the acceptance gate. Keep those here:
+writing the spec, accept/reject decisions, anything needing the full conversation, and
+small edits below the non-trivial bar (`20-judgment-rubrics.md` §2).
 
-**Delegate (do NOT do in main context):**
-- Any step reading >3 files, any single file >500 lines, or producing >100 lines
-  of output you won't act on line-by-line (matches R4) → `Explore` agent.
-- Repo-wide scans, "find all callers/usages", convention surveys → `Explore`.
-- Web research beyond one quick lookup → `general-purpose` agent (it does the
-  searching/fetching; you get conclusions).
-- Batch mechanical edits across many files → `general-purpose` (sonnet) or codex.
-- Long log/output analysis → agent reads it, returns verdict + line pointers.
+Delegate: reading >3 files or >500 lines of one file, output >100 lines you won't act on
+line by line, repo-wide scans, research beyond a quick lookup, long log analysis, and
+batch mechanical edits. Delegated reading goes to `Explore`, which cannot edit; web
+research and long multi-step work go to `general-purpose`. **Exception: read it yourself when you are about to edit it or
+must judge its exact wording.** A summary is not enough to edit from.
 
-**Keep in main context (never delegate):**
-- Writing the spec / acceptance criteria.
-- The accept/reject decision on any subordinate result.
-- Anything requiring the user's full conversation context.
-- Small surgical edits below the non-trivial bar defined in
-  `20-judgment-rubrics.md` §2 (delegation overhead > task).
+## §2 — Routing (internal agents)
 
-## §2 — Routing table (task type → executor)
-
-**Cross-family REVIEW rows below (codex-as-reviewer, agy, "second opinion") are
-gated by the `cross-model-review` skill — load it before dispatching any of them;
-this table only picks WHO. A phase boundary does not reset this gate: in "fix X,
-then review", load it immediately before dispatching the review.** (2026-09-02,
-[[finding-cross-model-review-trigger-2026-09-02]]; the phase-boundary miss was 2/4)
+The routing map wins over this table on any disagreement, and it alone routes the
+external CLIs. A review by another model family loads the `cross-model-review` skill
+first, every time, including "fix X, then review".
 
 | Task | First choice | Notes |
 |---|---|---|
-| Find code / understand unfamiliar repo | Agent: `Explore`, model `sonnet` | `haiku` for simple "which file defines X" |
-| Spec'd implementation with tests | **see the routing map first** — it wins on executor choice (global CLAUDE.md: "Route with `reference_subordinate_routing_map.md`") | Airtight spec + single file → **free pool**, not codex: that is measured work and codex quota is finite. codex when the spec needs judgment, spans files, or the free pool has failed once. Watch codex quota — exhaustion is a SILENT no-change. |
-| Mechanical batch edits (pattern proven) | Agent `general-purpose` `haiku`, or codex | prove the pattern on 1–2 instances yourself first |
-| Refactor needing convention judgment | Agent `general-purpose` `opus` | codex is bad at cross-cutting taste calls |
-| Web/doc research | Agent `general-purpose` `sonnet` | require citations + confidence per claim |
-| Code review (briefed scope) | Agent `agent-skills:code-reviewer` `sonnet`/`opus` | |
-| Miss-is-costly audit (security, money paths) | `opus` + a SECOND independent reviewer (codex-as-reviewer or agy) | if `fable` is offered by the harness, it replaces `opus` in this row; keep the second reviewer either way. No single model is trusted alone here; see §6 honesty note |
-| Second-opinion / adversarial read | agy (one sample) or codex-as-reviewer | codex volunteers risks when ASKED to review that it hides while implementing |
-| Bulk summarization / pattern discovery | agy | prose-only prompts |
-| Acceptance review of any delegated work | fresh-context agent, §5 | NEVER the agent that did the work |
+| Find code, learn a repo | `Explore` `sonnet` | `haiku` for a single fact |
+| Spec'd implementation | see the routing map | airtight single-file spec → free pool; judgment or many files → codex (quota exhaustion is a SILENT no-change) |
+| Mechanical batch edits | `general-purpose` `haiku`, or codex | prove the pattern on 1–2 instances first |
+| Refactor needing taste | `general-purpose` `opus` | codex is weak at cross-cutting taste |
+| Web/doc research | `general-purpose` `sonnet` | citation + confidence per claim |
+| Acceptance or code review | fresh `general-purpose` `sonnet`/`opus` + T5 | never the agent that did the work |
+| Miss-is-costly audit (security, money) | `fable` if offered, else `opus`, PLUS a second model family | never single-sourced |
 
-🔴 **This table covers the INTERNAL (Agent-tool) tiers. For routing across the five
-external CLIs it is NOT authoritative and is not complete — `grok` and NIM have no row
-here at all. The authority is `~/.claude/memory/reference_subordinate_routing_map.md`
-(global CLAUDE.md routes THROUGH it), which carries the measured evidence and the four
-fleet-wide rules R-A–R-D. On any disagreement between that map and this table, THE MAP
-WINS; fix this table in the same turn.** Its rows that this table's "second-opinion"
-row predates: agy is NOT the pick for post-implementation review of a real repo, and
-grok on the staged-files recipe is a measured third lens complementary to codex.
+Unsure: `sonnet`. Use `haiku` only when a wrong answer is cheap and obvious. Use `opus`
+for ambiguity, competing concerns, or once sonnet has failed twice (§6).
 
-Default when unsure: pass `model: sonnet` explicitly — omitting `model:` does NOT
-serve `sonnet` (§0). Drop to `haiku` only for tasks where a wrong
-answer is cheap and obvious (you'll instantly see it's wrong). Raise to `opus` for
-ambiguity, cross-cutting judgment, or when sonnet has already failed once (§4).
+## §3 — Every dispatch contains
 
-## §3 — The three-part delegation package (mandatory in every dispatch)
+1. **Goal and why** — what to produce and which decision it feeds.
+2. **Acceptance criteria** — testable, with edge behavior stated (empty, zero, negative,
+   null/undefined/NaN, oversized, termination). Unstated edges are every tier's blind spot.
+3. **Reporting format** — §4, written into the prompt each time.
 
-Every delegation prompt contains, explicitly labeled:
+Templates: `30-delegation-templates.md`.
 
-1. **GOAL & WHY** — what to produce and what decision it feeds. The "why" lets the
-   subagent make sane micro-decisions without asking.
-2. **ACCEPTANCE CRITERIA** — testable statements. Include edge behavior explicitly
-   (NaN/undefined/empty/zero/negative/oversized) — unstated edges are the shared
-   blind spot of every model tier measured. "Done" = every criterion checked, or the
-   miss reported loudly.
-3. **REPORTING FORMAT** — see §4. Say it every time; don't assume the agent knows.
+## §4 — What comes back
 
-Fill-in templates per task type: `30-delegation-templates.md`.
-
-## §4 — Reporting contract (what comes back to the main conversation)
-
-- Conclusions + `file:line` pointers. NOT file contents, NOT full diffs, NOT logs.
-- Anything >30 lines goes to a file (scratchpad or agreed path); the report returns
-  the path plus a ≤3-line summary.
-- Every claim tagged `[verified: <how>]`, `[relayed: <source>]`, or `[assumed]` (the
-  global CLAUDE.md syntax). An agent saying "tests pass" must include the command it
-  ran and the exit status.
-- A quantitative claim sourced from a subordinate is recomputed from the cited
-  evidence before you publish it (e.g. `rg -c '<label>' <evidence-file>`) — "8 genuine
-  reviews" was 2 in the file it cited (2026-09-02). Mismatch = the claim does not ship.
-- A returned artifact path is output, not idleness: `ls -l` it before classifying
-  the return (a 19.6 KB grok design was once declared "idle", 2026-09-02).
-- Findings format: location + mechanism + suggested fix, severity-ranked.
-- "I could not do X because Y" is a valid, welcome report. Fabricated success is the
-  #1 failure mode of every subordinate — say so in the prompt.
+- Conclusions + `file:line`. No file dumps, full diffs or logs. Over 30 lines → a file,
+  returning its path and a ≤3-line summary.
+- Every claim tagged `[verified: <how>]`, `[relayed: <source>]` or `[assumed]`. "Tests
+  pass" includes the command and exit status.
+- Findings: location + mechanism + fix, ranked by severity.
+- "I could not do X because Y" is a good report. Say in the prompt that fabricated
+  success is the worst one.
+- Before you repeat a number from a report, recompute it from the evidence it cites. On a
+  mismatch, publish only the recomputed number and its source.
+- Before calling a run idle or empty, `ls -l` any artifact path it returned.
 
 ## §5 — Verification is not self-verification
 
-- **Acceptance review goes to a fresh-context agent** that did not produce the work.
-  Give it: the spec, the acceptance criteria, and WHERE the work is — not the
-  producer's claims about the work.
-- **Order of operations for the reviewer (and for you):** write input → expected
-  output FIRST, then look at actual. This ordering is the single highest-value
-  verification lever measured (98% vs 93% per-reviewer accuracy). Put it in the
-  review prompt verbatim.
-- Files: read back after write (existence + spot-check content, not just `ls`).
-- Code: run tests or execute the real path. "It compiles" is not verification.
-- High-risk judgment calls (irreversible, outward-facing, money, security): second
-  opinion from a DIFFERENT model family (codex or agy), or present options to user.
-- Verify your own output as hard as a subordinate's. The main model's "I just wrote
-  it, it's fine" is the same fabrication channel.
-- A reviewer report that contradicts itself (e.g. ACCEPT while its own checklist
-  shows an unchecked criterion) is a REJECT of the review: close the gap yourself
-  or re-dispatch to a DIFFERENT reviewer one tier up. If the same reviewer type
-  self-contradicts twice, log it in `~/.claude/harness/LESSONS.md`.
-- **Confirm the served model when identity is load-bearing.** Two triggers, both
-  needing explicit `model:` at dispatch: (1) the served model is the measured
-  variable; (2) a judgment-heavy result trusted as that tier's output. Confirm
-  post-hoc on the agent that WROTE the artifact — including any `spawnDepth ≥ 2`
-  background descendant (an unexpected task-id notification flags one, §7): served =
-  `message.model` on ALL its `assistant` turns (any turn that doesn't map → disagree),
-  requested = its `.meta.json` `model` (absent when omitted). Compare TIERS, not raw
-  strings — map served id to slug (`haiku` ↔ `claude-haiku-4-5-20251001` = match).
-  Identity is UNVERIFIED in any of: transcript missing; requested `model` absent
-  (omitted, so no `.meta.json` `model` key — the incident's own case); served id
-  unmappable to a slug; or the writer can't be established as the SOLE writer of the
-  path (§7 isolation / one-writer not enforced at dispatch). On UNVERIFIED, do not
-  trust the output as the requested model and do not substitute the parent's tier.
-  UNVERIFIED, or tiers that map but disagree → wrong/unconfirmed output: (1) VOID the
-  run; (2) per §7, quarantine the voided tree and re-dispatch — explicit `model:` on
-  the artifact-writing call — to a fresh, non-overlapping path, never the contaminated
-  one. Transcript location is machine-specific — ask the operator.
+- Acceptance review of non-trivial work goes to a fresh agent that gets the spec, the
+  criteria and WHERE the work is, never the producer's claims.
+- Reviewer and you alike: write input → expected output FIRST, then look at actual.
+  This is the strongest verification lever measured here.
+- Code: run the tests or the real path; compiling is not verification. Files: read them
+  back, content included, not just `ls`. Hold your own output to the same standard.
+- Irreversible, outward, money or security judgments: second opinion from a different
+  model family, or put the options to the user.
+- A review that contradicts itself (ACCEPT with a failed criterion) is void. Close the
+  gap yourself or use a different reviewer one tier up. If the same reviewer type does it
+  twice, log it in `~/.claude/harness/LESSONS.md`.
+- **Served model.** When a result depends on which model ran (a benchmark, or a judgment
+  trusted because of its tier), pass `model:` and confirm it afterwards: `message.model`
+  on ALL assistant turns of the agent that wrote the artifact, background descendants
+  included, must map to the tier requested in its `.meta.json`. Compare tiers, not
+  strings: a dated id of the requested tier is a match. Missing transcript or
+  `.meta.json` model, unmappable id, tier mismatch, or no proof it was the path's SOLE
+  writer → void the run and redo it at a fresh path. Never assume the parent's tier, and
+  don't guess the transcript path: ask the user.
 
-## §6 — Escalation and de-escalation
+## §6 — Escalate and de-escalate
 
-**Escalate (upgrade the executor):**
-- haiku produces one wrong/garbled result on a task → redo on sonnet immediately.
-  Do not retry haiku with a better prompt; the retry costs more than the upgrade.
-- sonnet (or codex/agy) fails the SAME subtask twice → escalate to opus, and hand
-  the escalated agent the full failure trail: both attempts, what was wrong with
-  each, and the acceptance criteria. Never escalate with just the original prompt —
-  the failures are the most valuable part of the brief.
-- **Hard cap: 2 retry rounds of the same approach at the same tier.** Third attempt
-  must change something structural: model tier, decomposition, or approach. See
-  `20-judgment-rubrics.md` §4 for wrong-direction signals.
-- **What counts as "the same":** the retry counter attaches to the acceptance
-  criterion that keeps failing, not to the prompt wording. Rewording/clarifying the
-  prompt = same approach, next attempt number. A genuinely different approach means
-  a different diagnosed MECHANISM (write it down). Even then: after 2 total failed
-  rounds on the same criterion at one tier, escalate anyway — cheap tiers don't get
-  unlimited "fresh" approaches.
+- haiku wrong once → sonnet now. sonnet, codex or agy fails the SAME subtask twice →
+  opus. Hand over the failure trail: each attempt, what was wrong, and the criteria.
+- **Cap: 2 failed rounds on one criterion at one tier, then escalate the tier**, even if
+  you have a new approach. Rewording the prompt is the same approach. Every retry first
+  needs a named mechanism (`20-judgment-rubrics.md` §4).
+- Once a pattern is solved and verified on 1–2 instances, batch the rest on a cheaper
+  tier with the solved one as a worked example. Spot-check ~20% (minimum 2, random) plus
+  everything flagged unusual. Any failure → check 100%.
+- **Ceiling.** When an opus-or-higher attempt with a clean brief still feels wrong, more
+  retries won't help. Get a different model family's opinion, give the user the options
+  with a recommendation, or say it needs human judgment.
 
-**De-escalate (downgrade for batch application):**
-- Once a pattern is SOLVED and VERIFIED on 1–2 instances (by you or opus), batch-
-  apply the remaining instances on haiku/sonnet/codex with the solved instance
-  included in the prompt as a worked example.
-- Spot-check the batch: verify ~20% of results (minimum 2), chosen at random, plus
-  every instance the executor flagged as unusual. Any spot-check failure → verify
-  100% of that batch.
+## §7 — Parallel work
 
-**Honesty note (limits of this ladder):** escalation ceiling in future sessions is
-opus. Some judgment quality (taste, beyond-the-brief defect discovery) does not come
-back at any amount of retries below the top tier. When an opus-level attempt with a
-clean brief still feels wrong, the correct outputs are: (a) a second opinion from a
-different model family, (b) presenting the options to the user with your best
-recommendation, or (c) an explicit "this needs human judgment / a stronger model" —
-not a confident guess. Decomposition and review improve execution; they cannot
-manufacture taste.
-
-## §7 — Parallelism rules
-
-- Independent read-only agents: launch in parallel freely (one message, many calls).
-- Anything that EDITS: parallel only on disjoint files; overlap → worktrees or
-  sequential. opencode: sequential by DEFAULT (shared SQLite lock) — parallel
-  verified only with per-instance `XDG_DATA_HOME` + copied auth.json, 3-way
-  (recipe: `~/.claude/memory/workflow_opencode_subordinate.md`).
-- Never launch a second wave before accepting/rejecting the first — unaccepted work
-  compounds errors.
-- **A parent Agent's "completed" does not mean its children finished.** A background
-  grandchild (`spawnDepth ≥ 2`, `requestShape: background`) can keep writing after the
-  parent reports done (measured 2026-09-11: a haiku grandchild overwrote the artifact
-  mid-second-run). You do NOT automatically receive a grandchild's task-id — the
-  parent's code spawns it; it surfaces only as an unfamiliar id in a later
-  notification — and no listing closes the gap (`ListAgents` returns peer sessions
-  only; treat no listing as descendant coverage). So PREVENT, don't detect: any
-  background author whose output IS the artifact gets its own tree
-  (`isolation: "worktree"` or a fresh path — mandatory), one writer per path, and its
-  §3 dispatch package must instruct it NOT to spawn background children that write the
-  shared artifact. `TaskStop({task_id})` and await that id's terminal output for every
-  task-id you actually hold; a stop request is not termination, and a worktree does not
-  kill an orphan already writing. After a voided run, quarantine its tree and
-  re-dispatch to a fresh, non-overlapping path; a replacement completing elsewhere does
-  NOT establish the quarantined tree is safe — an orphan can still be writing it.
+- Read-only agents: run in parallel freely. Editors: only on disjoint files, otherwise
+  worktrees or one at a time. opencode: one at a time unless its playbook's isolation
+  recipe is used.
+- Accept or reject one wave before launching the next.
+- **"Completed" does not cover an agent's own background children.** One kept writing
+  after its parent reported done (2026-09-11). `ListAgents` listed a
+  running direct subagent but missed it in the same batch as the launch; grandchildren
+  are untested, so a clean listing proves nothing, and an unfamiliar task-id may be a
+  descendant still writing. So prevent it:
+  a background agent whose output IS the artifact MUST get `isolation: "worktree"` or a
+  fresh path, one writer per path, and a prompt that forbids background children writing there.
+- Before accepting an artifact or starting replacement work, `TaskStop` every writer
+  task-id you still hold that could have written to its path (worktree writers
+  included), and await its terminal output. After voiding a run, also
+  quarantine its tree and redo the work at a fresh path. A stop request, a
+  worktree or a finished replacement does not prove an old writer has stopped.

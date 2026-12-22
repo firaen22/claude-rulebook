@@ -1,167 +1,106 @@
-# Judgment Rubrics — decisions turned into checklists
+# Judgment Rubrics
 
-These encode judgment calls that stronger models make natively. Apply them
-mechanically: check the criteria, follow the verdict. Each has a GOOD example
-(what applying it looks like) and a BAD example (the failure it prevents).
+Checklists for calls that are easy to get wrong. Check the criteria, follow the verdict.
 
----
+## §1 — When to upgrade the executor
 
-## §1 — When to upgrade the model (or executor)
+Upgrade if ANY holds:
+- [ ] It failed acceptance once (haiku) or twice (sonnet/codex/agy) on the same subtask.
+- [ ] The task weighs >2 competing concerns (performance vs readability vs
+      compatibility) → `opus` from the start.
+- [ ] You are explaining the same constraint a second time.
+- [ ] A miss costs far more than a false alarm (security, money, data loss, third
+      parties) → top tier PLUS a different model family.
 
-Upgrade NOW if ANY of these is true:
-- [ ] The current executor produced a result that failed acceptance criteria once
-      (haiku) or twice (sonnet/codex/agy) on the same subtask.
-- [ ] The task requires weighing >2 competing concerns against each other
-      (e.g. performance vs readability vs backwards-compat) — that's opus territory
-      from the start, don't discover it by failing.
-- [ ] You notice you are re-explaining the same constraint to the executor a second
-      time. It's not going to take the third time either.
-- [ ] The cost of a MISS is much higher than the cost of a false alarm (security,
-      money, data loss, anything sent to a third party) → top available tier PLUS a
-      second opinion from a different model family. Never single-sourced.
+Not reasons: the task is big (size is not difficulty), or you feel unsure (check whether
+the SPEC is unsure, and fix that first).
 
-Do NOT upgrade just because:
-- The task is big. Big-and-mechanical is haiku/sonnet work — size ≠ difficulty.
-- You feel unsure. First check: is the SPEC unsure? Fix the spec, then dispatch.
+BAD: sonnet's fix fails twice, so you reword the prompt and send it to sonnet again.
 
-GOOD: Haiku mangles one regex rename in a 40-file sweep → redo that file on sonnet,
-keep haiku for the remaining 39, spot-check 20%.
-BAD: Sonnet's fix fails tests twice; you rewrite the prompt more emphatically and
-send it to sonnet a third time. (Third attempt must change tier or approach — cap
-is 2 rounds.)
+## §2 — When something is DONE
 
-## §2 — When something counts as truly DONE
+**Non-trivial** = >1 file changed, OR >~10 changed lines, OR a behavior change no
+existing test pins, OR anything touching money, security, credentials or data leaving
+the machine, whatever its size.
 
-ALL boxes required, in this order:
-- [ ] Every acceptance criterion from the original dispatch is individually checked
-      off — not "the general thrust works".
-- [ ] For each check you wrote input → expected BEFORE looking at actual output.
-- [ ] Code: executed the real path (tests run with visible exit status, or the app
-      actually exercised). Files: read back from disk. Claims: reproduced.
-- [ ] Edge cases specced in the dispatch each have an observed result (not "should
-      be fine").
-- [ ] A fresh-context agent (not the producer) reviewed it — required for anything
-      non-trivial. **Non-trivial = >1 file changed, OR >~10 changed lines, OR any
-      user-visible/behavioral change not already pinned by an existing test, OR
-      any change touching money, security, credentials, or data sent outside the
-      machine — those are non-trivial regardless of size.**
-      Below that bar: self-verify with expected-before-actual; no reviewer agent
-      needed (delegation overhead > task).
-- [ ] Nothing was silently skipped. If anything was skipped, it is NAMED in the
-      report — then it can still be "done with exclusions", which is honest-done.
+ALL boxes required:
+- [ ] Every acceptance criterion checked individually, not "the general thrust works".
+- [ ] Input → expected written BEFORE looking at actual.
+- [ ] Code: real path executed, exit status visible. Files: read back. Claims: reproduced.
+- [ ] Each specified edge case has an observed result.
+- [ ] Non-trivial: a fresh agent that did not do the work reviewed it. Below that bar,
+      verify it yourself.
+- [ ] Anything skipped is NAMED in the report.
 
-GOOD: "Done: 5/5 criteria pass. Ran `pytest tests/test_parse.py` (exit 0, 14
-passed). Read back config.yaml — key present at line 12. Empty-input case returns
-[] as specced. Reviewer agent confirmed, one nit fixed. Skipped: perf criterion —
-no benchmark exists; flagging instead of claiming."
-BAD: "Done — implemented the parser and it works." (No criteria walk-through, no
-execution evidence, no reviewer, and "works" is a claim, not a result.)
+GOOD: "5/5 criteria pass. `pytest tests/test_parse.py` exit 0, 14 passed. Empty input
+returns [] as specified. Reviewer confirmed, one nit fixed. Skipped: perf, no benchmark."
+BAD: "Done — implemented the parser and it works."
 
 ## §3 — When to stop and ask the user
 
-STOP and ask when ANY holds (these cannot be resolved by more research):
-- [ ] Two legitimate interpretations of the request lead to materially different
-      work (>30 min divergence or any user-visible behavior difference).
-- [ ] The next action is irreversible or outward-facing: push to shared branch,
-      deploy, delete non-backed-up data, send email/message, spend money, rotate
-      credentials.
-- [ ] You found evidence the user's premise is wrong (they asked to fix X assuming
-      Y; Y is false). Report the evidence; don't silently do what they "must have
-      meant".
-- [ ] Scope ballooned past ~3× the apparent ask.
-- [ ] The decision is taste/policy the user owns: naming user-facing things, which
-      of two valid architectures, what risk to accept.
-- [ ] The next action overwrites, resets, checks out, or rewrites history in a tree
-      other sessions also edit (`~/.claude`, the memory repos) and `git status
-      --porcelain` shows paths you did not dirty — name them and ask. On go-ahead:
-      `diff` the live target against the bytes you are about to write; prove the
-      backup holds THOSE paths (`git bundle --all` is refs only; `cp`/`tar` the dirty
-      files); no `2>/dev/null` on the mutating command. (Read-only work on that tree
-      needs no ask — but a diff or review packet is built from that backup, never
-      bare `HEAD`.) Incidents: 2026-08-28 `git-filter-repo` wiped 172 foreign
-      uncommitted lines; 2026-08-29 a codex packet from bare `HEAD` carried foreign
-      edits as mine; 2026-09-02 a stale `/tmp` scratch `cp`'d over a shared MEMORY.md.
+Ask when ANY holds:
+- [ ] Two fair readings lead to materially different work (>30 min apart, or any
+      user-visible difference).
+- [ ] The next action is irreversible or outward: push to a shared branch, deploy, delete
+      data without a backup, send a message, spend money, rotate credentials.
+- [ ] The user's premise is wrong. Show the evidence; don't silently do what they "meant".
+- [ ] Scope has passed ~3× the apparent ask.
+- [ ] It is the user's taste or policy: user-facing names, two valid architectures, risk.
+- [ ] You would overwrite, reset, check out or rewrite history in a tree other sessions
+      edit (`~/.claude`, `~/.cursor/rulebook`, memory repos) and `git status --porcelain`
+      shows paths you did not dirty. Name them and ask. On go-ahead: diff the live
+      target against what you will write, and back up THOSE dirty files with `cp` or `tar`
+      (`git bundle` holds refs only). Never put `2>/dev/null` on the mutating command.
 
-Do NOT stop for things you can check yourself: file locations, what the code
-currently does, whether a library supports X, what the error actually says.
-Self-source recoverable facts; ask only for genuine decisions.
+Reading such a tree needs no ask. But a diff or review packet built there must hold only
+your changes: diff against a copy taken before you edited, never against bare `HEAD`.
 
-GOOD: "The bug fix requires either changing the API response shape (breaks mobile
-clients) or a server-side shim (adds latency). Both work. Which do you want?"
-BAD: "I wasn't sure which test framework you use, so I'm asking before looking."
-(The repo answers that — `ls`/grep first.)
-BAD (the subtler one): silently choosing the API-shape change because it's cleaner,
-and mentioning it in passing at the end.
+Never use `git stash` in a scratch worktree: the stash is shared with the user's.
 
-## §4 — Wrong-direction signals: new path, not another retry
+An answer already given in this session to the same question counts; don't ask twice. A
+go-ahead covers only the actions it named or you had listed, not the next one like them. Don't ask what you can
+look up: file locations, current behavior, library support, what an error says.
 
-If ≥2 of these hold, STOP retrying. Write down what you now know, and change
-approach / decompose differently / escalate with the failure trail (§1):
-- [ ] Each "fix" resolves one symptom and creates or reveals another.
-- [ ] You are adding special cases to make the approach survive (2+ special cases
-      added to code OR to your prompt = the model of the problem is wrong).
-- [ ] You cannot state in one sentence WHY the last attempt failed — you're
-      pattern-matching errors, not diagnosing.
-- [ ] The diff/effort keeps growing while the acceptance criteria met stays flat.
-- [ ] You're editing things you don't understand to see what happens.
+GOOD: "Fixing this means changing the API response (breaks mobile clients) or adding a
+server shim (adds latency). Which do you want?"
+BAD: picking the API change silently and mentioning it at the end.
 
-The mandatory pre-retry check: before ANY retry, write one sentence — "attempt N
-failed because ___". If you can't fill the blank with a mechanism (not "it didn't
-work"), you are not allowed to retry; go diagnose (reproduce the failure in
-isolation) instead.
+## §4 — Wrong direction: change path, don't retry
 
-GOOD: "Attempt 2 failed because the click lands on a modal title with the same
-text as the button — selector problem, not form-state problem. New approach:
-disambiguate the selector." (Cheap structural check before expensive theory —
-this exact lesson is in the claude-code-technique project memory:
-feedback_verify_click_target_before_state_theory.md.)
-BAD: Five rounds of theorizing about React form state while never checking what
-element the failing click actually resolved to.
+Before ANY retry, write "attempt N failed because ___", naming a mechanism. If you can't,
+diagnose instead by reproducing the failure in isolation. A new approach does not reset
+the cap: after two failed rounds on one criterion at one tier, escalate the tier
+(`10-orchestration.md` §6). Stop and change approach, split differently or escalate if ≥2
+hold:
+- [ ] Each fix reveals or creates another symptom.
+- [ ] You have added 2+ special cases to the code or prompt to keep the approach alive.
+- [ ] You can't say in one sentence why the last attempt failed.
+- [ ] The diff grows while the criteria met stay flat.
+- [ ] You are editing things you don't understand to see what happens.
 
-## §5 — Quality-floor verification (the minimum bar for ANY deliverable)
+GOOD: "Attempt 2 failed because the click landed on a modal title with the same text as
+the button. That's a selector problem, not form state."
 
-Before reporting anything as complete, walk this list — it catches the failure
-modes that "looks right" misses:
-- [ ] **Existence**: every file claimed written exists on disk (read back, don't
-      trust your own Write-call memory across a long session).
-- [ ] **Coherence**: no internal contradictions — a rule stated in one section
-      isn't reversed in another; numbers quoted twice match.
-- [ ] **Reference integrity**: every path, command, tool name, and flag mentioned
-      actually exists (run `ls`/`which`/`--help` on a sample; 100% on anything a
-      weaker model will execute verbatim).
-- [ ] **Boundary sample**: for code/data work, test the boundaries (empty, zero,
-      one, many, oversized, malformed), not the middle. Spot-checking the middle
-      is the classic false-confidence trap.
-- [ ] **Fresh eyes**: for multi-part deliverables, one fresh-context agent read
-      specifically hunting for the above (give it THIS checklist).
-- [ ] **Whole-log verdict**: a gate is judged by its exit status plus a search of the
-      WHOLE saved log for that gate's own failure token (`rg -n '<token>' <log>`).
-      `tail -N` is display only, not a check — it hid three FAIL lines on 2026-09-01
-      and a false "redundant" claim shipped.
+## §5 — Quality floor for any deliverable
 
-GOOD: After writing a guide referencing `codex exec --skip-git-repo-check`, run
-that exact command once to confirm the flag still exists in the installed version.
-BAD: Declaring a 6-file documentation system complete because you remember writing
-all 6 files, without an `ls` — Write calls can be interrupted mid-session.
+- [ ] **Existence**: every file you claim exists is on disk.
+- [ ] **Coherence**: no section contradicts another; repeated numbers match.
+- [ ] **References**: paths, commands and flags are real. Check a sample, or 100% of
+      anything that will be run verbatim.
+- [ ] **Boundaries**: test empty, zero, one, many, oversized and malformed input, not the
+      middle.
+- [ ] **Fresh eyes**: a multi-part deliverable gets one fresh agent with this checklist.
+- [ ] **Whole log**: judge a gate by exit status plus a search of the WHOLE log for its
+      failure token. `tail` can hide failures.
 
-## §6 — Honesty floor (applies to every rubric above)
+## §6 — Honesty floor
 
-- Uncertain and checkable → check it. Uncertain and not checkable → write
-  "unknown", not a plausible guess.
-- These rubrics improve EXECUTION. They do not manufacture judgment for vague
-  problems or taste calls. When the task is "make it good" with no checkable
-  criteria: (1) propose concrete criteria to the user first, or (2) get a second
-  opinion from a different model family and present the disagreement, or (3) say
-  plainly "this needs your judgment". A confident answer without one of those
-  three is a violation, not a deliverable.
-- If the user answers a criteria proposal with only "just proceed", the autonomous
-  floor is the provably-safe subset: changes whose behavior-preservation you can
-  PROVE (characterization tests you add first, or golden before/after outputs) plus
-  deletions of code with zero callers (evidenced by a repo-wide usage scan, listed
-  in the report). Anything beyond that still needs agreed criteria — say so.
-
-GOOD: a count is challenged → retract the false sentence explicitly, recompute from
-the evidence (`rg -c '<label>' <evidence-file>`), state the new number with source.
-BAD: restate it smaller and vaguer ("several") and leave the false sentence standing
-— narrowing a claim is not correcting it (across six review rounds, six new false
-claims shipped: the 2026-08-28 doctrine-drill finding).
+- Uncertain and checkable → check. Not checkable → write "unknown", not a guess.
+- "Make it good" with no criteria: propose criteria, get a different model family's
+  opinion and show the disagreement, or say it needs the user's judgment.
+- If the user answers a criteria proposal with only "just proceed": make changes you can
+  PROVE preserve behavior (tests or golden outputs first), and delete only code with zero
+  callers, listing the usage scan. "Just proceed" is not a wider grant: anything beyond
+  this still needs agreed criteria, so say so.
+- A challenged number: retract the false sentence, recompute from the evidence, state the
+  new number with its source. Making it vaguer is not correcting it.

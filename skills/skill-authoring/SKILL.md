@@ -5,9 +5,9 @@ description: How to write skills, CLAUDE.md/AGENTS.md, fix logs, and handoff doc
 
 # Skill Authoring for Weaker Models
 
-Cache over `~/.claude/harness/00-DIAGNOSIS.md` (why), `40-maintenance.md`
-(edit permissions for THIS environment) and `50-letter-to-future-sessions.md`
-(degradation modes). Harness wins on conflict (R8).
+Cache over `~/.claude/harness/00-DIAGNOSIS.md`, `40-maintenance.md` and `50-letter-to-future-sessions.md`;
+they win on any conflict (R8). Lessons go in `~/.claude/harness/LESSONS.md` (body: one file each); one that recurs 3 times
+is PROPOSED to the user as a rule (body: promoted at two). Edit permissions, size limits: `40` §1, §4.
 
 Institutional files are read by a model with zero context and less judgment
 than the author. Write for that reader. Every rule must survive being
