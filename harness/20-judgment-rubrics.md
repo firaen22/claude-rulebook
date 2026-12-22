@@ -42,7 +42,8 @@ Ask when ANY holds:
 - [ ] Two fair readings lead to materially different work (>30 min apart, or any
       user-visible difference).
 - [ ] The next action is irreversible or outward: anything on the CLAUDE.md hold list
-      (Reporting style), spending money, or rotating credentials.
+      (Reporting style; its exception applies here too), spending money, or rotating
+      credentials.
 - [ ] The user's premise is wrong. Show the evidence; don't silently do what they "meant".
 - [ ] Scope has passed ~3× the apparent ask.
 - [ ] It is the user's taste or policy: user-facing names, two valid architectures, risk.
