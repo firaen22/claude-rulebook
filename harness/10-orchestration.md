@@ -68,7 +68,7 @@ Templates: `30-delegation-templates.md`.
 ## §4 — What comes back
 
 - Conclusions + `file:line`. No file dumps, full diffs or logs. Over 30 lines → a file,
-  returning its path and a ≤3-line summary.
+  returning its path and a ≤3-line summary. `Explore` cannot write one: cap it at 30 lines.
 - Every claim tagged `[verified: <how>]`, `[relayed: <source>]` or `[assumed]`. "Tests
   pass" includes the command and exit status.
 - Findings: location + mechanism + fix, ranked by severity.
@@ -86,10 +86,12 @@ Templates: `30-delegation-templates.md`.
   This is the strongest verification lever measured here.
 - Code: run the tests or the real path; compiling is not verification. Files: read them
   back, content included, not just `ls`. Hold your own output to the same standard.
-- Irreversible, outward, money or security judgments: second opinion from a different
-  model family, or put the options to the user.
-- A review that contradicts itself (ACCEPT with a failed criterion) is void. Close the
-  gap yourself or use a different reviewer one tier up. If the same reviewer type does it
+- Security or money AUDITS: always a second model family (§2). Other irreversible, outward,
+  money or security judgments: that, or put the options to the user. No reviewer's verdict
+  replaces the user's go where `20-judgment-rubrics.md` §3 requires asking.
+- A review that contradicts itself (ACCEPT with a failed criterion) is void.
+  Reproduce the failed criterion, fix it if it really fails, then get a different reviewer
+  one tier up (top tier: §6 Ceiling). If the same reviewer type does it
   twice, log it in `~/.claude/harness/LESSONS.md`.
 - **Served model.** When a result depends on which model ran (a benchmark, or a judgment
   trusted because of its tier), pass `model:` and confirm it afterwards: `message.model`

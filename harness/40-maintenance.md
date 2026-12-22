@@ -40,10 +40,11 @@ between the two, **this table wins**.
 **Before ANY edit to ANY harness file:**
 1. Back up to a **path-derived** name — never the bare basename:
    ```
-   f=<file-relative-to-~/.claude>   # e.g. skills/skill-authoring/SKILL.md
-   cp ~/.claude/"$f" ~/.claude/backups/"$(echo "$f" | tr / -).$(date +%Y-%m-%d-%H%M).bak"
+   r=<tree you will edit>   # ~/.cursor/rulebook or ~/.claude; back up each one you edit
+   f=<file-relative-to-r>   # e.g. skills/skill-authoring/SKILL.md
+   cp -n "$r/$f" ~/.claude/backups/"$(basename "$r" | tr -d .)-$(echo "$f" | tr / -).$(date +%Y-%m-%d-%H%M%S).bak"
    ```
-   → `skills-skill-authoring-SKILL.md.2026-08-26-1555.bak`. The timestamp alone is
+   → `rulebook-skills-skill-authoring-SKILL.md.2026-08-26-155502.bak`. The timestamp alone is
    NOT collision-proof: `SKILL.md` is the most common filename in the tree, so two
    basename backups in the same minute silently clobber — it happened 2026-08-26,
    destroying `skill-authoring`'s pre-edit copy while `delegation-and-review`'s
@@ -51,8 +52,8 @@ between the two, **this table wins**.
 2. Make the edit.
 3. Read the file back; check the edit landed AT THE LOCUS the diagnosis named (grep
    that bullet/row/identifier — unchanged means the fix missed, as the 2026-09-02
-   CLAUDE.md patch did) and broke no adjacent text. If a table row changed, run
-   `check_density.py` (§4) before reporting. It covers CLAUDE.md and `harness/*.md`; for
+   CLAUDE.md patch did) and broke no adjacent text. After any edit to CLAUDE.md or
+   `harness/*.md`, run `check_density.py` (§4) before reporting. For a table row in
    any other file: `awk '/^[[:space:]]*\|/ {print NF}' FILE | sort -rn | head -3` (limit 150).
 4. If the file is referenced by CLAUDE.md and you renamed/moved it — you almost
    certainly shouldn't have. Restore from backup.
@@ -125,6 +126,7 @@ Rules for LESSONS.md:
   that section too, with the date and the probe output. Replace the stale line; git history keeps the
   old one.
 - A change to a harness source or playbook that alters DISPATCH BEHAVIOR (syntax, a trap,
-  model choice, a routing or verification rule) updates the matching line of its skill
-  cache (§1) in the same session: a stale cache loads first and hides the correction. On
+  model choice, a routing or verification rule) updates its skill cache (§1) in the
+  same session, in the `Cache over` header (naming where the body differs) when the body
+  is an upstream port: a stale cache loads first and hides the correction. On
   a live conflict the harness wins (R8).

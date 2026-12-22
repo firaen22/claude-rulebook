@@ -41,8 +41,8 @@ BAD: "Done — implemented the parser and it works."
 Ask when ANY holds:
 - [ ] Two fair readings lead to materially different work (>30 min apart, or any
       user-visible difference).
-- [ ] The next action is irreversible or outward: push to a shared branch, deploy, delete
-      data without a backup, send a message, spend money, rotate credentials.
+- [ ] The next action is irreversible or outward: anything on the CLAUDE.md hold list
+      (Reporting style), spending money, or rotating credentials.
 - [ ] The user's premise is wrong. Show the evidence; don't silently do what they "meant".
 - [ ] Scope has passed ~3× the apparent ask.
 - [ ] It is the user's taste or policy: user-facing names, two valid architectures, risk.
@@ -57,9 +57,9 @@ your changes: diff against a copy taken before you edited, never against bare `H
 
 Never use `git stash` in a scratch worktree: the stash is shared with the user's.
 
-An answer already given in this session to the same question counts; don't ask twice. A
-go-ahead covers only the actions it named or you had listed, not the next one like them. Don't ask what you can
-look up: file locations, current behavior, library support, what an error says.
+An answer to a question of fact or preference holds for the session; don't ask twice. A
+go-ahead for an action covers only the actions it named or you had listed, not the next
+one like them. Don't ask what you can look up: file locations, current behavior, library support, what an error says.
 
 GOOD: "Fixing this means changing the API response (breaks mobile clients) or adding a
 server shim (adds latency). Which do you want?"

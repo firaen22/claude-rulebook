@@ -8,9 +8,10 @@ description: Rules for delegating work to subagents and judging what comes back 
 Cache over `~/.claude/harness/10-orchestration.md` and `30-delegation-templates.md`; they win on
 any conflict (R8). Where the body below differs: a non-trivial change needs ONE fresh T5 reviewer,
 routed by `10` §2 (body: two critics). Security or money AUDITS always add a second model family (`10` §2).
-Other high-risk judgments (`10` §5): get that OR put the options to the user. After two failed rounds on one criterion at one tier (haiku: one), escalate the tier:
+Other high-risk judgments (`10` §5): get that OR put the options to the user; neither replaces
+the user's go where `20` §3 requires asking. After two failed rounds on one criterion at one tier (haiku: one), escalate the tier:
 no same-tier retry, and a tighter contract does not reset the count. Top tier: `10` §6 "Ceiling". CLI routing: `~/.claude/memory/reference_subordinate_routing_map.md`
-wins. CLI invocation: the per-CLI `~/.claude/memory/workflow_*.md` wins. A newer dated finding beats
+wins. CLI invocation: the per-CLI `~/.claude/memory/workflow_*.md` wins. A newer dated finding in `~/.claude/memory/` beats
 both. **Always open the playbook and run its probe before a CLI dispatch.**
 
 The orchestrator's context is scarce. Delegate bulk work, keep judgment, and

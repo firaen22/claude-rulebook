@@ -47,6 +47,9 @@ GOAL: Implement {{feature/fix}} in {{files/module}}.
 WHY: {{user-visible reason}}.
 
 SPEC:
+- Before your first edit: git status --porcelain. If it lists paths, copy those that
+  exist to {{baseline dir, outside the repo}} keeping relative paths (rsync -aR), and say
+  so in the report.
 - Behavior: {{exact input → output pairs, at least 2 normal cases}}.
 - EDGE BEHAVIOR (mandatory, be explicit): empty input → {{...}}; zero → {{...}};
   negative → {{...}}; null/undefined/NaN → {{...}}; oversized → {{...}}.
@@ -56,7 +59,8 @@ SPEC:
 ACCEPTANCE CRITERIA:
 - {{test command, e.g. "pytest tests/x_test.py"}} exits 0.
 - New behavior covered by tests that FAIL without the change (state which test).
-- No changes outside {{allowed paths}} (verify with git diff --stat).
+- No changes outside {{allowed paths}} (verify with git diff --stat, or against
+  {{baseline dir}} if you filled it).
 
 REPORT FORMAT: files changed (paths only) + git diff --stat output + test command
 with exit status + any criterion NOT met, stated plainly. Do not claim success you
@@ -147,6 +151,8 @@ METHOD (follow exactly, in this order):
 3. Probe edges NOT in the criteria: empty/zero/negative/huge/malformed input,
    concurrent/repeated calls — whichever apply.
 4. Check the diff for out-of-scope changes (git diff --stat vs allowed paths).
+   Exclude only edits already in {{baseline dir, or "none"}}; with none, report them as
+   unattributed, don't excuse them.
 
 REPORT FORMAT: verdict first — ACCEPT / REJECT / ACCEPT-WITH-FIXES. Then findings,
 severity-ranked, each as location (file:line) + mechanism (why it's wrong, with
@@ -159,7 +165,7 @@ an empty report with no evidence of work is a REJECT of the review itself.
 
 ## Dispatch checklist (30 seconds, every time)
 - [ ] All {{fields}} filled — no template braces left.
-- [ ] Edge behavior specced (T2/T3) or edge-probing required (T5).
+- [ ] Edge behavior specced (T2), proof of no behavior change named (T3), or edge-probing required (T5).
 - [ ] Every interface/signature/path in the spec was READ from source this
       session (quote file:line), not recalled — an imagined interface is how a
       plausible-but-wrong spec reaches the executor, which then fills the gap.

@@ -7,6 +7,7 @@ description: Core execution discipline for any non-trivial task — multi-step w
 
 Cache over `~/.claude/CLAUDE.md` (all of it) and `~/.claude/harness/20-judgment-rubrics.md`; they win on
 any conflict (R8). Check mechanically: done = `20` §2, retry cap = §4, ask first = anything in §3 or the CLAUDE.md hold list.
+A stricter authorization step in the body is not a conflict: do both. Asking for it is not asking twice.
 No authorization form below covers a securities or crypto trade: the owner places those.
 
 Hard constraints for planning, execution, verification, and honest completion.
