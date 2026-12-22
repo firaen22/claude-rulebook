@@ -23,6 +23,10 @@ Edit in **`~/.cursor/rulebook/memory/`** in this order:
 
 | Date | Component | Change | Notes |
 |---|---|---|---|
+| 2026-12-22 | Claude Code (native) | 2.1.353 → **2.1.354** | not a routing-map subordinate |
+| 2026-12-22 | npm (global) | vercel **69.6.1→69.7.0**; firebase-tools **16.0.1**; mcpvault **0.19.1** | `npm update -g` refresh |
+| 2026-12-22 | brew | simdjson **5.4.1→5.5.0**; libnghttp2 **1.71.0→1.72.0**; node **26.15.1_1→26.15.1_2** | brew **7.0.22**; `node --version` v26.15.1 |
+| 2026-12-22 | grok / codex / opencode / agy / cursor-agent / uv | unchanged | fleet confirm; codex BG daemon update EPERM (bad cwd) — CLI OK |
 | 2026-12-21 | opencode | 2.6.5 → **2.6.6** | patch within 2.6.x; UNVERIFIED on 2.6.x |
 | 2026-12-21 | npm (global) | vercel **69.6.0→69.6.1**; firebase-tools **16.0.1**; mcpvault **0.19.1** | `npm update -g` refresh |
 | 2026-12-21 | brew | llvm **23.1.7_1→23.1.8**; simdutf **9.5.1→9.6.0**; merve; pcre2; tesseract; ada-url; node **26.15.1_1** | `node --version` v26.15.1 |
