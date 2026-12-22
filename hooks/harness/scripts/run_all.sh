@@ -30,7 +30,7 @@ for _a in "$@"; do
   esac
 done
 [ "${#POS[@]}" -le 2 ] || { echo "run_all.sh: too many arguments (${#POS[@]})" >&2; usage; }
-CAND="${POS[0]:-$ROOT/candidate/v28.sh}"
+CAND="${POS[0]:-$ROOT/candidate/v30.sh}"
 # Resolve the candidate BEFORE the `cd "$ROOT"` below. Every instrument opens
 # "$CAND" from ROOT, so a relative path was checked against the caller's cwd and
 # then GRADED from ROOT: running `run_all.sh candidate/v28.sh` from a directory

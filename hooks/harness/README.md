@@ -38,6 +38,15 @@ discriminated, `run_all --pidhang` rc 0.
   complement that surfaces it from the observed/ pairing (see the passive-VOID
   section below). A green `run_all` is necessary, not sufficient — pair it with a
   `reconcile_pairs.py --since <recent>` check before trusting an install.
+- 2026-12-22 — `run_all.sh` and `pidhang.py` now default to v30, the installed
+  code; they had kept grading v28 after v30 replaced it. Plain runs were failing on
+  and off (2 of 12) with `H03`/`H04` `C3 1 process(es) abandoned`. Cause: the
+  v28 probe-budget defect described above, not a new one. The hook kills its own
+  probe at a second boundary and exits before the leftover is gone: Apple's
+  `xcodebuild -license check` (H03; 9/10 with the timeout forced 5 ms in, gone
+  within 100 ms) or the killed stub itself (H04; seen once in ~300 forced runs).
+  v30: 4/4 contract runs 57/57. Seen on v28, it is this defect; seen on v30, it is
+  new and needs investigating.
 - 2026-09-01/02 — the review this tree was curated from; mutants M14/M16/M17
   fail as intended. Trail: `archive/reviews/2026-09-01-cross-model-harness-review.md`.
 - 2026-09-05 — the `HOME=` orphan clause does not reach platform binaries;
@@ -214,7 +223,7 @@ Exiting 0 is not by itself evidence that an instrument ran, or passed.
 `contract.py` itself prints only FAIL rows and a summary by default; the full
 per-case table is always written to `TABLE-<label>.txt` in the workdir, and
 `CONTRACT_VERBOSE=1` echoes it to stdout. A 4th positional argument filters
-cases by substring (`python3 harness/contract.py candidate/v28.sh v28 /tmp/w D_pid`);
+cases by substring (`python3 harness/contract.py candidate/v30.sh v30 /tmp/w D_pid`);
 a filter matching no case is a usage error (exit 2), not a `0/0 pass` green.
 
 The legacy `scripts/run_*.sh` / `gate*.sh` still reference the original
@@ -222,7 +231,7 @@ scratchpad layout (`harness-frozen3/`) and are kept as history, not runners.
 `scripts/funct_test.sh` is NOT in that set — it is a live single-shot smoke check
 (`funct_test.sh <hook> <tag>`, prints rc / stdout bytes / record file), nothing
 invokes it automatically, and it is not a substitute for `contract.py`.
-`pidhang.py` takes the candidate as `argv[1]` (default `candidate/v28.sh`) and
+`pidhang.py` takes the candidate as `argv[1]` (default `candidate/v30.sh`) and
 must run from the repo root: it opens `candidate/v26.sh` as its positive control,
 which has to keep leaking for a clean result on the target to mean anything.
 

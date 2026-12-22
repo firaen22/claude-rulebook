@@ -129,7 +129,7 @@ if __name__=="__main__":
     # --pidhang` graded v27+v28 and never touched the candidate it was asked
     # about -- a clean DISCRIMINATED for a hook the run never executed.
     CONTROL = os.path.join(cand, "v26.sh")   # known leaker: the positive control
-    target  = sys.argv[1] if len(sys.argv) > 1 else os.path.join(cand, "v28.sh")
+    target  = sys.argv[1] if len(sys.argv) > 1 else os.path.join(cand, "v30.sh")
     tlabel  = os.path.basename(target)
     if tlabel.endswith(".sh"): tlabel = tlabel[:-3]
     print("H1 multi-trial (H01 hang + pid-directed SIGTERM landed mid-probe):")
