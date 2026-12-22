@@ -5,20 +5,15 @@ optional blocks. Each template already embeds the three-part package (goal+why /
 acceptance criteria / reporting format) and the reporting contract from
 `10-orchestration.md` §3–§4. Executor choice: `10-orchestration.md` §2.
 
-Universal rules baked into all templates — do not remove them when filling in:
-- "Report failure honestly" line: every subordinate fabricates success under
-  pressure; the line measurably reduces it and costs nothing.
-- Edge-case spec: unstated edges are the shared blind spot of all model tiers.
-- Long output → file + path, never inline.
-- Subagents do NOT inherit your scratchpad path or env — every `{{scratch path}}`
-  field must be a literal absolute path you write into the prompt.
-- Deliverable IS a scanner/checker/guard → acceptance criteria MUST include
-  executing the deliverable against one known-positive and one known-negative
-  input, with both observed outputs in the report. Measured 2026-08-24: the
-  dominant failure across 18 codex runs (flat across every rule configuration)
-  was shipping a scanner whose scan never executes — prose care doesn't prevent
-  it; a required execution does. Corollary for red-tests: the injected failure
-  must be REACHABLE (a failing line after `exit` silently reports green).
+Rules baked into every template; keep them when filling one in:
+- The "report failure honestly" line and the edge-case spec.
+- Long output → a file, returning its path.
+- Subagents do NOT inherit your scratchpad path, env or shell cwd: write literal
+  absolute paths into the prompt.
+- Deliverable IS a scanner, checker or guard → the criteria MUST include running it on
+  one known-positive and one known-negative input, with both outputs in the report. The
+  usual failure is a scan that never executes. An injected failure must be REACHABLE (a
+  failing line after `exit` reports green).
 
 ---
 
@@ -45,13 +40,16 @@ If you find nothing, say "nothing found" and list what you tried — do not pad.
 ```
 
 ## T2 — IMPLEMENTATION (spec'd)
-Executor: codex CLI (airtight spec) or Agent `general-purpose` sonnet.
+Executor: per the routing map (`10-orchestration.md` §2).
 
 ```
 GOAL: Implement {{feature/fix}} in {{files/module}}.
 WHY: {{user-visible reason}}.
 
 SPEC:
+- Before your first edit: git status --porcelain. If it lists paths, copy those that
+  exist to {{baseline dir, outside the repo}} keeping relative paths (rsync -aR), and say
+  so in the report.
 - Behavior: {{exact input → output pairs, at least 2 normal cases}}.
 - EDGE BEHAVIOR (mandatory, be explicit): empty input → {{...}}; zero → {{...}};
   negative → {{...}}; null/undefined/NaN → {{...}}; oversized → {{...}}.
@@ -61,7 +59,8 @@ SPEC:
 ACCEPTANCE CRITERIA:
 - {{test command, e.g. "pytest tests/x_test.py"}} exits 0.
 - New behavior covered by tests that FAIL without the change (state which test).
-- No changes outside {{allowed paths}} (verify with git diff --stat).
+- No changes outside {{allowed paths}} (verify with git diff --stat, or against
+  {{baseline dir}} if you filled it).
 
 REPORT FORMAT: files changed (paths only) + git diff --stat output + test command
 with exit status + any criterion NOT met, stated plainly. Do not claim success you
@@ -124,28 +123,25 @@ tagged [inference] like any other unverified claim.
 ```
 
 ## T5 — REVIEW / acceptance verification
-Executor: FRESH-context agent that did not produce the work. `agent-skills:
-code-reviewer` sonnet for briefed scope; opus (+ second opinion from codex/agy)
-for miss-is-costly surfaces. Give it the spec and the location of the work —
-NEVER the producer's claims or self-assessment. **A second opinion from a
-DIFFERENT model family (codex/agy/grok) is a cross-model-review skill dispatch
-— load that skill first; it owns the packet/verdict/merge gate, this template
-only picks WHO.** (2026-09-02, [[finding-cross-model-review-trigger-2026-09-02]])
+Executor: a FRESH `general-purpose` agent that did not do the work, explicit `model:`:
+sonnet for briefed scope; for miss-is-costly surfaces the audit row of
+`10-orchestration.md` §2. Give it the spec and WHERE the work is, never the producer's
+claims. A reviewer from another model family → load the `cross-model-review` skill first;
+it owns the packet, verdict and merge gate.
 
 ```
 ROLE: Independent acceptance reviewer. The work is at {{paths/diff/branch}}.
 The spec it must satisfy is below. You did not write this; assume nothing.
+REVIEW ONLY: do not change the reviewed work by any means: no edits, no shell command
+that alters it, no other tool or agent used to alter it. Reading and running checks are
+fine. Report fixes; do not apply them.
+If a test or build writes files, run it in a disposable copy under {{scratch path}}. If
+that is not possible, report the check as not run.
 
 SPEC + ACCEPTANCE CRITERIA: {{paste the original dispatch criteria verbatim}}.
 
-REAL INPUT DISTRIBUTION (mandatory — describe what the code actually receives in
-production): {{shape of real inputs, the weird-but-common cases, volumes — e.g.
-"transcript lines: 4,325 of them start with a `<command-name>` tag; 24,897 are
-tool_result payloads"}}. Measured 2026-08-28: two silent misses a 12-finding review
-had passed were found by the reviewer whose brief described the corpus shape — a
-reviewer given only the code reasons from CONTRIVED inputs and finds mechanism bugs;
-one given the real distribution finds the path that actually fires them. If you cannot
-describe the distribution, say so — do not invent one.
+REAL INPUT DISTRIBUTION: {{what the work actually receives in production: shapes, the
+weird-but-common cases, volumes. If unknown, say so; do not invent one}}.
 
 METHOD (follow exactly, in this order):
 1. For each criterion, WRITE DOWN the input and the output you EXPECT if the work
@@ -155,6 +151,8 @@ METHOD (follow exactly, in this order):
 3. Probe edges NOT in the criteria: empty/zero/negative/huge/malformed input,
    concurrent/repeated calls — whichever apply.
 4. Check the diff for out-of-scope changes (git diff --stat vs allowed paths).
+   Exclude only edits already in {{baseline dir, or "none"}}; with none, report them as
+   unattributed, don't excuse them.
 
 REPORT FORMAT: verdict first — ACCEPT / REJECT / ACCEPT-WITH-FIXES. Then findings,
 severity-ranked, each as location (file:line) + mechanism (why it's wrong, with
@@ -167,7 +165,7 @@ an empty report with no evidence of work is a REJECT of the review itself.
 
 ## Dispatch checklist (30 seconds, every time)
 - [ ] All {{fields}} filled — no template braces left.
-- [ ] Edge behavior specced (T2/T3) or edge-probing required (T5).
+- [ ] Edge behavior specced (T2), proof of no behavior change named (T3), or edge-probing required (T5).
 - [ ] Every interface/signature/path in the spec was READ from source this
       session (quote file:line), not recalled — an imagined interface is how a
       plausible-but-wrong spec reaches the executor, which then fills the gap.
@@ -175,28 +173,17 @@ an empty report with no evidence of work is a REJECT of the review itself.
 - [ ] I know exactly what command I will run to verify the result myself.
 - [ ] Executor per routing table; escalation state noted if this is a retry
       (attempt #, prior failure trail attached).
-- [ ] REVIEW dispatches to a CLI: pick the packet SHAPE by executor — they are
-      OPPOSITE, and getting it backwards costs the whole run while looking like the
-      model is useless. **grok / opencode: STAGE the target as files in `--cwd`** and
-      tell it to read them (an inlined target gave schema-valid EMPTY reviews that
-      passed every existing guard, 2026-08-28). **codex: INLINE the target** (`nl -ba`)
-      so it makes ZERO tool calls — staged files make it read everything, announce the
-      report, then the final answer never reaches stdout and `-o` is never written.
-      **agy: INLINE** too — it fabricates claims about files not inlined — and ALWAYS
-      retry an empty return, whose rate scales with packet size. **Any executor not
-      named here: STAGE, and verify the shape on one throwaway packet first** — staging
-      degrades to a slow read, inlining degrades to silence.
-      Size the codex packet under ~30KB and make each chunk SELF-SUFFICIENT (v0.149.0,
-      measured 2026-08-29: 16/29.6KB fine, **32-45KB returns a confident preamble and
-      no findings — the false-green band** — 51KB+ silent at rc=0). That number is
-      VERSION-BOUND: on any codex upgrade, re-probe with one oversized packet before
-      trusting the inline route. If you chunk, EVERY chunk must be dispatched and the
-      verdicts accepted JOINTLY — a per-chunk verdict is blind to cross-chunk defects,
-      and a review reported on a subset is a review of the subset.
-      Whichever shape you pick, the BRIEF must describe that delivery — a brief that
-      says "files in ./files/" beside an inlined packet sends the reviewer hunting for
-      material that isn't there, in both tiers. (Distinct from "long output → file"
-      above: that governs what comes BACK, this governs what goes IN.)
+- [ ] REVIEW to a CLI: packet shape depends on the executor, and the wrong one looks like
+      a useless model. **grok, opencode: STAGE files in `--cwd`** and tell it to read them.
+      **codex, agy: INLINE** (`nl -ba`, so lines can be cited) and tell it to make no tool
+      calls. ALWAYS retry an empty agy return. Any other: stage, and try
+      one throwaway packet first. The brief must describe the delivery actually used.
+      A no-tools reviewer cannot do T5's "run" steps: have it mark those checks NOT RUN,
+      and run them yourself before accepting.
+- [ ] codex packet under ~30KB. Larger ones have failed silently or returned a preamble
+      with no findings; the limit varies by version (`workflow_codex_subordinate.md`), so re-probe with
+      one oversized packet after a codex upgrade. If
+      you split it, each chunk stands alone, ALL are sent, and verdicts are taken jointly.
 - [ ] Schema/structured returns: check ENGAGEMENT, not just validity — compare
       `usage.reasoning_tokens` against input size. 43 reasoning tokens on a 15k-token
       input is a non-review that parses perfectly.

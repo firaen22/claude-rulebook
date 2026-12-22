@@ -1,10 +1,10 @@
 {
-  "body_sha": "814d3fecc3b189573274159771ce6736363a4467364825155ec266a16049f8cd",
+  "body_sha": "767a6a22254602aef07f7679c2c7314f53214fe5b8c4a503e3cd3fde77c9b0c8",
   "built_via": "normal",
   "cache": "skill-authoring",
   "sources": {
     "harness/00-DIAGNOSIS.md": "04ed3a969d91b02fc8d99e7d41df4a2be37179382ce3600773fb325ceb1e689c",
-    "harness/40-maintenance.md": "286e01c3c82d779134f0942155e68073bf635294512493f6d1c985337b75c6bc",
-    "harness/50-letter-to-future-sessions.md": "459da9a5a1c8e0e0c78b259cb66e1842efa41299891b3b24e8d61aae0dbb9a15"
+    "harness/40-maintenance.md": "13dd2286e933035ea93792f56af7823c8d31ae7917220a4532059a1fa786eb64",
+    "harness/50-letter-to-future-sessions.md": "0dc0d7d6242a3fba4f10daf08c08f6daca9fd1e63c02bee2c4e30ca4f0d819cf"
   }
 }

@@ -1,9 +1,9 @@
 {
-  "body_sha": "d4fcd27debdde3fd8833ad894809fed98f172468e5678d1a53a057c47e701db2",
+  "body_sha": "17ac325df022f1e3d8d5b9df779ab7f73c0e983d82edbb507579843c4b091f8d",
   "built_via": "unchanged-body-override",
   "cache": "operational-rigor",
   "sources": {
-    "CLAUDE.md": "aee358279ef516802a3256e4daca4c15f40f88dd6d91ea6aadd39b8280c567a0",
-    "harness/20-judgment-rubrics.md": "2953b33d1d923346cff9159f902916129266347c77083b673f95594aa659457a"
+    "CLAUDE.md": "ca72657d9307d2aab39a891cc0b7dbda0d6f33d7be6e06c719f9fc405564fd2d",
+    "harness/20-judgment-rubrics.md": "61fd97299257a4f9c40c6a8eba11e3b9050b26d1544e9d32fd8ad9b8add37177"
   }
 }
