@@ -183,3 +183,14 @@ all 3 rounds — a tooling degradation, not a packet problem:
   run the real entry points end to end on fake data (driver + analyzer), and include the print path in the
   selftest.
 - Status: noted
+
+## 2026-12-14 — `git stash` in a scratch worktree popped the user's parked stash
+- What happened: to prove regression tests fail on the original code, I ran `git stash push -- <files>` then
+  `git stash pop` inside a detached scratch worktree. zsh did not word-split `$M`, so the push failed; the pop then
+  applied the repo-global `stash@{0}` (the user's 2026-09-25 parked `compare-full-board.ts`) into the scratch tree
+  and DROPPED it. Recovered via `git fsck --unreachable` → matched the untracked-parent tree → `git stash store`.
+- Root cause: `refs/stash` is shared by every worktree of a repo; a pop in any worktree consumes the user's entry.
+  Compounded by zsh no-word-split on unquoted vars.
+- Rule change needed: NONE. Practice: never use `git stash` in a delegate/scratch worktree — swap originals in with
+  `git show HEAD:<path> > <path>` from a bash script, and restore from a backup copy.
+- Status: noted
