@@ -7,7 +7,7 @@ metadata:
 
 # cursor-agent CLI Subordinate Playbook
 
-> 📌 **CLI VERSION (2026-12-16):** cursor-agent **2026.12.15-99da7c2** at `~/.local/bin/cursor-agent` (was 2026.12.14-b001b4d). Patch via self-update — not a §2 subordinate version bind for route scores.
+> 📌 **CLI VERSION (2026-12-24):** cursor-agent **2026.12.23-045d656** at `~/.local/bin/cursor-agent` (was 2026.12.15-99da7c2). Patch via self-update — not a §2 subordinate version bind for route scores.
 > (alias `agent`). Auth: Cursor account login (`cursor-agent status`). Self-updates (see
 > `reference_cli_version_log.md`). Added as a subordinate 2026-10-15 on user order.
 
