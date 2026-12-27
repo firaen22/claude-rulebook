@@ -110,10 +110,12 @@ the button. That's a selector problem, not form state."
 
 BEFORE implementation, write the metric, independent benchmark, baseline, target and
 correctness oracle. BEFORE claiming a win, record a result for every axis: pass with
-evidence, fail, n/a with the reason, or not measured. While an affected resource is not
-measured, state only the measured numbers and name the gap; claim no overall efficiency
-win. The full requirement for each axis is in the `operational-rigor` skill,
-`references/agent-optimization-axes.md`; read it first.
+evidence, fail, n/a with the reason, or not measured. If any axis is fail, make no
+improvement claim. An affected resource you did not measure is not measured, never n/a:
+state only the measured numbers, name the gap, and claim no overall efficiency win. A
+known move of cost onto a resource you did not measure is fail. The full requirement for
+each axis is in the `operational-rigor` skill, `references/agent-optimization-axes.md`;
+read it first.
 
 - [ ] **Performance**: result against the named baseline. 2×/5×/10× are exploration
       targets within scope (R2); a miss is reported as a miss.
