@@ -23,6 +23,8 @@ Edit in **`~/.cursor/rulebook/memory/`** in this order:
 
 | Date | Component | Change | Notes |
 |---|---|---|---|
+| 2026-12-27 | brew | dav1d **1.5.5→1.6.0** | node **26.15.1_2** |
+| 2026-12-27 | grok / codex / opencode / agy / claude / cursor-agent / uv / npm globals | unchanged | fleet confirm; codex daemon update OK |
 | 2026-12-26 | Claude Code (native) | 2.1.357 → **2.1.358** | not a routing-map subordinate |
 | 2026-12-26 | grok / codex / opencode / agy / cursor-agent / uv / npm / brew formulae | unchanged | fleet confirm; codex daemon update OK |
 | 2026-12-25 | agy | 1.6.3 → **1.6.4** | patch within 1.6.x; UNVERIFIED on 1.6.x; `agy update` no-op |
