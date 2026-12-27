@@ -230,6 +230,11 @@ trigger (#175) is what's inline now, not a rewording. Word-diff artifact
 `operational-rigor.reverse-port8.2026-08-14.worddiff.txt` in `~/.claude/backups/`; every
 removed word traced to a surviving copy, zero missing. Ships `unprobed`.
 
+2026-12-27: `references/agent-optimization-axes.md` added, with a §2 pointer in the
+body and rubric `20` §7 as the checklist (owner order). The reference file is
+byte-identical in opus-pack, `~/.cursor/skills`, the rulebook and `~/.claude`; the pack
+copy is upstream. Check with `cmp`. The body's `Cache over` header names §7.
+
 ## `~/.claude/skills/ground-truth-gates/` (SKILL.md + scripts + references/)
 
 **Edit permission (authoritative copy in §1):** YES

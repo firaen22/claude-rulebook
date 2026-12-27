@@ -105,3 +105,33 @@ the button. That's a selector problem, not form state."
   this still needs agreed criteria, so say so.
 - A challenged number: retract the false sentence, recompute from the evidence, state the
   new number with its source. Making it vaguer is not correcting it.
+
+## §7 — Optimization work (latency, memory, footprint, cost, throughput)
+
+BEFORE implementation, write the metric, independent benchmark, baseline, target and
+correctness oracle. BEFORE claiming a win, record a result for every axis: pass with
+evidence, fail, n/a with the reason, or not measured. While an affected resource is not
+measured, state only the measured numbers and name the gap; claim no overall efficiency
+win. The full requirement for each axis is in the `operational-rigor` skill,
+`references/agent-optimization-axes.md`; read it first.
+
+- [ ] **Performance**: result against the named baseline. 2×/5×/10× are exploration
+      targets within scope (R2); a miss is reported as a miss.
+- [ ] **Product functionality**: no claimed gain comes from removing a feature; an authorized
+      feature change is disclosed and judged separately.
+- [ ] **Maintainability**: future versions, dependencies, modularization, testing and
+      debugging costs considered.
+- [ ] **Security**: permissions, input validation and subprocess control intact.
+- [ ] **Privacy**: data reading, storage, sharing and network transmission minimized.
+- [ ] **Data integrity**: accuracy, de-duplication and historical integrity not
+      sacrificed for speed.
+- [ ] **Durability**: persistence guarantees not weakened.
+- [ ] **Recovery**: crash, abnormal termination, full disk, corruption and version-rollback
+      behavior stated where affected.
+- [ ] **Resource efficiency**: RAM, CPU, GPU, energy and disk I/O measured together where
+      affected; any cost moved between them is measured and accepted by the owner.
+- [ ] **Verification**: independent benchmark and correctness criteria predate the
+      implementation; both ran before the claim.
+- [ ] **Transparency**: unmet targets, regressions, fails and not-measured axes are all named.
+
+This adds to §2; it does not replace it.
