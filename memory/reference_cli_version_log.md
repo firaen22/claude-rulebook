@@ -23,6 +23,9 @@ Edit in **`~/.cursor/rulebook/memory/`** in this order:
 
 | Date | Component | Change | Notes |
 |---|---|---|---|
+| 2026-12-29 | grok | 1.0.116 → **1.0.121** | patch; **UNVERIFIED on 1.0.121**; restart Grok |
+| 2026-12-29 | brew | simdjson **5.6.0**; fontconfig **2.19.0**; node **26.15.1_3** | npm relink **11.21.3** |
+| 2026-12-29 | codex / opencode / agy / claude / cursor-agent / uv / npm globals | unchanged | codex daemon OK |
 | 2026-12-28 | brew | lz4 **1.11.1→1.12.0** | node **26.15.1_2** |
 | 2026-12-28 | grok / codex / opencode / agy / claude / cursor-agent / uv / npm globals | unchanged | fleet confirm; codex daemon update OK |
 | 2026-12-27 | brew | dav1d **1.5.5→1.6.0** | node **26.15.1_2** |
