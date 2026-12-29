@@ -72,6 +72,13 @@ Same pass moved the four narrative compression paragraphs OUT of LESSONS.md into
 51 of the file's 100 lines, turning a rules file into a maintenance history — and
 replaced them with a one-line-per-pass table. LESSONS.md 181 → 78 lines,
 prose 10.2 w/line, max table row 48 fields (both §4 twins pass).
+Later passes (moved from LESSONS.md's own ledger table 2026-12-30): 2026-09-06:
+247 / 5, all 5 moved — 29 of 30 destinations resolve, 1 citation rotted.
+2026-09-23: 174 / 5, 2 applied moved — 3 counter citations re-pointed.
+2026-12-30: 196 / 10, 1 dead moved (codex v0.154 cliff, superseded). 2026-12-30 (b):
+173 / 9, none moved — all reworded shorter, 3 counter homes re-pointed, full prior
+text archived verbatim. 2026-12-30 (c), owner order "under 100 line": 150 → under
+100, none moved; ledger table moved here, entries cut to the §3 template.
 
 **Standing note:** a bare "see LESSONS.md" pointer elsewhere in the corpus rots
 on every compression. This file carried one in the gate-before-commit entry ("FIX-FIRST on round 2 — see
