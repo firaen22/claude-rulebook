@@ -725,7 +725,7 @@ it. It ships `unprobed` per the covenant, and its probe joins the standing
 #115 queue.
 
 The short core (2026-12-29, owner order "trim operational-rigor down to a short
-core+") split `SKILL.md` from 1,428 lines / 97 KB to about 365 lines / 26 KB. The
+core+") split `SKILL.md` from 1,428 lines / 97 KB to about 375 lines / 28 KB. The
 full rules moved word for word into eleven new files in `references/`; no rule was
 deleted. The reason was load cost: every load paid for all of it. Two outside
 families (gpt-6.1-sol, three rounds; grok-4.7 through Cursor, two rounds) and two
@@ -733,9 +733,12 @@ fresh same-family readers reviewed the short forms, and every finding was checke
 against the old text before it was fixed. Most were short forms looser than the
 original; the last round found some stricter. The first committed wording
 (`5793f14`) was then reviewed by both outside families again on the owner's order;
-both returned FIX (three and four findings), all fixed. No outside family has read
-the wording after those fixes. A weaker-tier probe (haiku, one run per case, no bare arm) took the
-expected action in all 39 cases (33 distinct situations, 9 of them on the
-final text). That screens for large failures and does not show the split is as strong as
+both returned FIX (three and four findings), all fixed. The next round (`5a08ed5`)
+also returned FIX twice, and most of its findings had one cause: a short rule that
+pointed at its file without requiring it. Every shortened rule now requires its file,
+and a script checks that. The owner then asked for rounds until both families return
+PROCEED; the commit messages carry those verdicts. A weaker-tier probe (haiku, one run per case, no bare arm) took the
+expected action in all 39 cases (33 distinct situations, spread over
+successive drafts). That screens for large failures and does not show the split is as strong as
 the old file, so the short forms ship `unprobed`. Restore: the backup named in the
 rulebook's `harness/41-file-registry.md`.
