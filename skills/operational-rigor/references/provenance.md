@@ -725,16 +725,17 @@ it. It ships `unprobed` per the covenant, and its probe joins the standing
 #115 queue.
 
 The short core (2026-12-29, owner order "trim operational-rigor down to a short
-core+") split `SKILL.md` from 1,428 lines / 97 KB to about 350 lines / 25 KB. The
+core+") split `SKILL.md` from 1,428 lines / 97 KB to about 365 lines / 26 KB. The
 full rules moved word for word into eleven new files in `references/`; no rule was
 deleted. The reason was load cost: every load paid for all of it. Two outside
 families (gpt-6.1-sol, three rounds; grok-4.7 through Cursor, two rounds) and two
 fresh same-family readers reviewed the short forms, and every finding was checked
 against the old text before it was fixed. Most were short forms looser than the
-original; the last round found some stricter. The final wording was read by the
-second same-family reader only, who returned PROCEED; two small wording edits
-followed. A weaker-tier probe (haiku, one run per case, no bare arm) took the
-expected action in all 30 cases (24 distinct situations, 9 of them on the
-near-final text). That screens for large failures and does not show the split is as strong as
+original; the last round found some stricter. The first committed wording
+(`5793f14`) was then reviewed by both outside families again on the owner's order;
+both returned FIX (three and four findings), all fixed. No outside family has read
+the wording after those fixes. A weaker-tier probe (haiku, one run per case, no bare arm) took the
+expected action in all 39 cases (33 distinct situations, 9 of them on the
+final text). That screens for large failures and does not show the split is as strong as
 the old file, so the short forms ship `unprobed`. Restore: the backup named in the
 rulebook's `harness/41-file-registry.md`.
