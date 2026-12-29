@@ -235,6 +235,18 @@ body and rubric `20` §7 as the checklist (owner order). The reference file is
 byte-identical in opus-pack, `~/.cursor/skills`, the rulebook and `~/.claude`; the pack
 copy is upstream. Check with `cmp`. The body's `Cache over` header names §7.
 
+2026-12-29: body split into a short core plus eleven new `references/` files (owner
+order). 1,428 → about 350 lines, 97 → 25 KB; section numbers and bold rule names kept, so
+outside citations still resolve. New files hold the old text verbatim; the short forms
+in the body are new wording, and once a reference is loaded it wins over them. Checked with
+`python3 verify.py <backup> <skill folder>` (109 blocks: 106 verbatim, 3 reworded
+pointers; zero dropped clauses). Script and pre-split copies of all three trees:
+`~/.claude/backups/operational-rigor-trim-20261229/`. New size baseline for this body:
+~350 lines. A rule change now edits the reference first, then its short form. The Cursor
+copy omits the `Cache over` block. opus-pack was not changed, so its body and this one
+now differ in layout: port rule by rule, never copy the file. Reviews and probe:
+`references/provenance.md`.
+
 ## `~/.claude/skills/ground-truth-gates/` (SKILL.md + scripts + references/)
 
 **Edit permission (authoritative copy in §1):** YES
