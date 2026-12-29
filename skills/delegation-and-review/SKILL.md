@@ -13,6 +13,7 @@ the user's go where `20` §3 requires asking. After two failed rounds on one cri
 no same-tier retry, and a tighter contract does not reset the count. Top tier: `10` §6 "Ceiling". CLI routing: `~/.claude/memory/reference_subordinate_routing_map.md`
 wins. CLI invocation: the per-CLI `~/.claude/memory/workflow_*.md` wins. A newer dated finding in `~/.claude/memory/` beats
 both. **Always open the playbook and run its probe before a CLI dispatch.**
+At most 4 Agent-tool subagents at once, read-only and editors alike; every brief says "spawn no subagents" unless the owner allows nesting (`10` §7).
 
 The orchestrator's context is scarce. Delegate bulk work, keep judgment, and
 treat every returned result as a claim until verified.
