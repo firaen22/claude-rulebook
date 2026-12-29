@@ -1,6 +1,6 @@
 # operational-rigor · references: provenance
 
-Relocated from `SKILL.md` (S1 provenance relocation, 2026-09-09): the skill's historical review, probe, and amendment records. Canonical rules and inline debt markers remain in `SKILL.md`; any operative re-verification caution stays inline there too. This file is history only.
+Relocated from `SKILL.md` (S1 provenance relocation, 2026-09-09): the skill's historical review, probe, and amendment records. Canonical rules, inline debt markers and any operative re-verification caution live in `SKILL.md` and the rule files in `references/`. This file is history only.
 
 
 Distilled 2026-07 from a sourced operational-rigor draft, fable-agent-orchestration
@@ -742,3 +742,10 @@ expected action in all 39 cases (33 distinct situations, spread over
 successive drafts). That screens for large failures and does not show the split is as strong as
 the old file, so the short forms ship `unprobed`. Restore: the backup named in the
 rulebook's `harness/41-file-registry.md`.
+
+Wording follow-up (2026-12-29, owner order "Update live copies"): the opus-pack port of
+this split went through four more rounds with the same two outside families. They found
+short forms still looser or stricter than the full rules (confirmation prompts, blanket
+goes on HIGH items, undoing your own work, shipping with an open finding). Those fixes
+came back here from opus-pack `d13e273`, which both families passed. The short forms
+stay `unprobed`.

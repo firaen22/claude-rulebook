@@ -242,11 +242,14 @@ in the body are new wording, and once a reference is loaded it wins over them. C
 `python3 verify.py <backup> <skill folder>` (109 blocks: 106 verbatim, 3 reworded
 pointers; zero dropped clauses). Script and pre-split copies of all three trees:
 `~/.claude/backups/operational-rigor-trim-20261229/`. New size baseline for this body:
-~375 lines. A rule change now edits the reference first, then its short form, and every
+~390 lines. A rule change now edits the reference first, then its short form, and every
 shortened rule must carry a LOAD (`python3 pointers.py <old SKILL.md> <skill folder>`, kept
 beside `verify.py`). The Cursor
-copy omits the `Cache over` block. opus-pack was not changed, so its body and this one
-now differ in layout: port rule by rule, never copy the file. Reviews and probe:
+copy omits the `Cache over` block. opus-pack carries the same split on its own branch
+(`d13e273`). Its body lacks the `Cache over` block and the sentence giving `CLAUDE.md`
+and `20` priority, and its provenance paragraph differs: never copy its `SKILL.md` over
+this one. The wording fixes from that port's review came back here the same day; copies from
+before them: `~/.claude/backups/operational-rigor-wording-20261229/`. Reviews and probe:
 `references/provenance.md`.
 
 ## `~/.claude/skills/ground-truth-gates/` (SKILL.md + scripts + references/)

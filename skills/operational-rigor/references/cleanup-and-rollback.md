@@ -1,6 +1,7 @@
 # operational-rigor · references: scratch cleanup, ownership, ordered rollbacks
 
-**Load this file when** you delete anything as cleanup, or the user orders a revert.
+**Load this file when** you clean up, retry after a failed attempt, or undo or roll back anything, whether
+or not the user ordered it.
 
 Full text of rules whose short form is in `../SKILL.md`, moved verbatim on
 2026-12-29. If the two disagree, this file wins; report the conflict.
