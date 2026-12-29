@@ -1,5 +1,5 @@
 {
-  "_comment": "Hook registration only \u2014 merge the `hooks` key into your own ~/.claude/settings.json. Replace ~/.claude with your absolute path: Claude Code does not expand ~ in hook commands. Each hook's contract is in hooks/README.md; run the two test scripts before enabling the gates.",
+  "_comment": "Hook registration only \u2014 merge the `hooks` key into your own ~/.claude/settings.json. Replace ~/.claude with your absolute path: Claude Code does not expand ~ in hook commands. Each hook's contract is in hooks/README.md; run the three test-gate scripts before enabling the gates.",
   "hooks": {
     "PreToolUse": [
       {
@@ -12,6 +12,10 @@
           {
             "type": "command",
             "command": "python3 ~/.claude/hooks/gate-credential-destruction.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/gate-opencode-stdin.py"
           }
         ]
       }

@@ -239,6 +239,11 @@ copy is upstream. Check with `cmp`. The body's `Cache over` header names §7.
 
 **Edit permission (authoritative copy in §1):** YES
 
+Ported 2026-12-29 from upstream PR 299 (merged 2026-11-18), verbatim: item 2's
+tool-version clause, item 3's entry-point selftest shape, and both provenance
+paragraphs. Both ship `unprobed`. The only remaining SKILL.md difference from
+upstream main `2d6503a` is the local Goodhart bullet.
+
 `references/anonymization-map.md` (extracted 2026-07-14) holds the PII same-shape
 stand-in table. Re-extracted 2026-07-21 → 229 lines (new
 `references/worked-examples.md`; fake-pass-patterns.md +3 sections; scripts/
