@@ -142,7 +142,7 @@ Templates: `30-delegation-templates.md`.
   enforced copy or a frozen snapshot; a CLI gets the control its playbook
   verified (grok: a `--tools` allowlist; its `--cwd` is no boundary). That
   boundary is mandatory, not preferred, on a repo that deploys from the branch
-  under review. Keep live-tree editors out of that wave. Before fanning out
+  under review. Keep live-tree editors out of this fan-out. Before fanning out
   those agents, freeze a baseline: `git rev-parse HEAD`,
   `git status --porcelain`, `git diff HEAD`, `git diff --cached` and a content
   hash of each file `git ls-files --others --exclude-standard` lists. On each
