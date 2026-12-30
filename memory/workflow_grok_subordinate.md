@@ -372,8 +372,8 @@ settled. Does not matter: the rule is the same either way.)
 **Verified by me 2026-08-27, grok 1.0.5, tests A-I, one probe each unless noted.**
 Grok's built-in set includes `write`, `search_replace`, `run_terminal_command`. Under
 `--always-approve` it uses them without asking. A prose "Do NOT edit any file" is not a
-control (the promoted 3-instance lesson, `delegation-and-review/SKILL.md` — "Classify an agent
-by the TOOLS IT HOLDS, never by what its brief asks for", :429 at the 2026-08-29 re-grep).
+control (the promoted 3-instance lesson, `10-orchestration.md` §7 — "Classify an agent
+by the TOOLS IT HOLDS, never by what its brief asks for", re-homed 2026-12-30).
 
 | Attempted control | Blocks a write OUTSIDE `--cwd`? | Evidence |
 |---|---|---|

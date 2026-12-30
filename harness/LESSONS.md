@@ -18,10 +18,9 @@ At 3, §3 says draft the rule edit and ask in-session.
 - **Subordinate holding write access reverts concurrent work — 2.** 07-14:
   codex wiped files silently. 07-28: codex reverted my fix, then truthfully
   said "no other file was modified". Reading the report caught neither.
-  Live (re-grepped 2026-12-30), `memory/workflow_codex_subordinate.md`:
-  "While codex holds write access to a tree, land nothing in it yourself:
-  stage in scratch, merge after it exits". Codex-only; the old
-  any-subordinate wording no longer resolves in `delegation-and-review`.
+  Live (re-grepped 2026-12-30), `delegation-and-review/SKILL.md` §4:
+  'disjoint files' ... "is not a safe split while any subordinate holds
+  write access to the tree"; codex form in `workflow_codex_subordinate.md`.
 - **`gate-before-commit` cannot resolve `cd $VAR` — 2.** 07-11, 08-04: the
   variable stayed inert and the hook ran `$CLAUDE_PROJECT_DIR`'s gates.
   Live (re-grepped 2026-12-30), `40-maintenance.md` §1 hook row: "Write
@@ -33,11 +32,11 @@ At 3, §3 says draft the rule edit and ask in-session.
 - **A read-only instruction is not a control — CLOSED at 4** (promoted
   08-26). 4th, 08-27: grok's brief, `--cwd`, `--disallowed-tools` and both
   `--sandbox` names leaked 5/5; only `--tools` held, and it fails OPEN on
-  one unknown name. Live (re-grepped 2026-12-30): routing map R-D, "verify
-  the boundary by attempting an escape, never by reading the flag name";
-  `workflow_grok_subordinate.md` §CONTAINMENT; routing map :103 quotes
+  one unknown name. Live (re-grepped 2026-12-30): `10-orchestration.md` §7,
   "Classify an agent by the TOOLS IT HOLDS, never by what its brief asks
-  for" — absent from its cited home, `delegation-and-review/SKILL.md`.
+  for" (re-homed: it fell out of `delegation-and-review` in `0ab96d5`);
+  routing map R-D, "verify the boundary by attempting an escape, never by
+  reading the flag name"; `workflow_grok_subordinate.md` §CONTAINMENT.
   A mechanism none of these cover starts a NEW counter at 1.
 
 ## 2026-09-19 — `git checkout -- <file>` in a probe reverted my uncommitted edit

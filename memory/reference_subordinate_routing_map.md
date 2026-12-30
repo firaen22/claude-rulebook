@@ -100,7 +100,7 @@ write tool, so ask for findings on **stdout** — a recipe that asks for `FINDIN
 telling you it is uncontained. Confirm containment the R-D way, by diffing the work dir
 afterwards; never by having read the flag. Adjacent flags fail in opposite
 directions: `--sandbox` refuses to start on a bad name, `--tools` fails open on one. This
-is the fleet-wide "read-only instruction is not a control" lesson (`delegation-and-review/SKILL.md` — "Classify an agent by the TOOLS IT HOLDS, never by what its brief asks for", :429 at the 2026-08-29 re-grep)
+is the fleet-wide "read-only instruction is not a control" lesson (`10-orchestration.md` §7 — "Classify an agent by the TOOLS IT HOLDS, never by what its brief asks for", re-homed 2026-12-30 after it fell out of `delegation-and-review`)
 landing on a THIRD tier — verify the boundary by attempting an escape, never by reading the
 flag name. [[workflow-grok-subordinate]] §CONTAINMENT.
 
