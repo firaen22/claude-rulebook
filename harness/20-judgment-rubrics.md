@@ -100,8 +100,9 @@ the button. That's a selector problem, not form state."
 - "Make it good" with no criteria: propose criteria, get a different model family's
   opinion and show the disagreement, or say it needs the user's judgment.
 - If the user answers a criteria proposal with only "just proceed": make changes you can
-  PROVE preserve behavior (tests or golden outputs first), and delete only code with zero
-  callers, listing the usage scan. "Just proceed" is not a wider grant: anything beyond
+  PROVE preserve behavior (tests or golden outputs first), and delete only code a usage
+  scan shows has zero callers AND that is not a public API, reflection or registration
+  target, or other dynamic entry point; list the scan. If it cannot rule those out, keep it. "Just proceed" is not a wider grant: anything beyond
   this still needs agreed criteria, so say so.
 - A challenged number: retract the false sentence, recompute from the evidence, state the
   new number with its source. Making it vaguer is not correcting it.

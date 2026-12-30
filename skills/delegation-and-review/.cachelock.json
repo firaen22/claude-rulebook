@@ -1,9 +1,9 @@
 {
-  "body_sha": "03914b86e0227b9916e4189826cfe3cf88632f3b33aea6118db5bc68f08cfbcf",
-  "built_via": "normal",
+  "body_sha": "80a74ecdec4de743f0da94cb9826bacafe8dbee002c9ce8694934c082a2b1002",
+  "built_via": "unchanged-body-override",
   "cache": "delegation-and-review",
   "sources": {
-    "harness/10-orchestration.md": "ab9ee0abd07c9b715e6bf59fb217b14bc54f7895798180a2bd96ac276f0549fb",
+    "harness/10-orchestration.md": "c61deb9a4ec7d623cfb0a18cad68a1df4eb0f10750f49dc6626cf241e887d7e4",
     "harness/30-delegation-templates.md": "cf08dcc29bc42c7d950cb5bfc8a98b55575987f79c5c9f9df61b48477d886f19"
   }
 }

@@ -27,12 +27,12 @@ and why — lives in that pass's banner in `LESSONS-archive.md`. One line each h
 | 2026-08-29 | 181 lines / 4 entries + 3 counters | 4 entries | All 10 destinations re-grepped: all resolve, but 3 line numbers drifted, 1 paraphrase never matched, 1 sentence had been REPLACED by a rule that inverts it. Homed the failed-grep order in discovery-sweep.md. |
 | 2026-09-06 | 247 lines / 5 entries | all 5 | 30 destinations re-grepped whitespace-normalised: 29 resolve. 1 REPLACED (`41-file-registry.md` "prospective (new/edited lines only" — that section now records the 09-02 migration instead); the ≤150 rule itself is live in `40-maintenance.md` §4, so the prescription stands and only the citation rotted. Reverse-sweep found no pointer to any moved heading. Nothing dropped. |
 | 2026-09-23 | 174 lines / 5 entries | 2 applied (09-11) | Both destinations re-grepped in `10-orchestration.md`: resolve. No back-reference to either heading. 3 counter line citations had drifted; re-pointed. 3 `noted`/no-status entries stay. |
+| 2026-12-30 | 196 lines / 10 entries | 1 dead (09-16) | Superseded: codex v0.154 cliff re-measured on 0.179 (`finding_codex_contract_cliff_2026-12-19`), grok-4.7 reviews run. Still >150: 8 `noted` entries need owner promotion. CLOSED counter kept: its `delegation-and-review` quote no longer resolves. |
 
 ⚠️ **CORRECTED 2026-08-26.** The 07-12 and 08-25 passes used to claim every moved
 entry "was verified applied by grepping its rule in the destination cache before
 the move." That was false. Read the archive's banners, never a `Status:` line.
 Evidence: `claude code technique/experiments/lessons-applied-audit-2026-08-26/`.
-
 
 ## RECURRENCE COUNTERS (applied rules that are climbing toward promotion)
 
@@ -78,29 +78,6 @@ The at-3 promotion duty above does NOT apply to entries here.
   LESSONS entry as instance 1 of a NEW counter — never silently increment this
   closed one. (CLOSED here is counter-section vocabulary, not a `Status:`
   value.)
-
-
-## 2026-09-16 — codex v0.154.0 silent no-assistant-turn + grok idle; cross-family review gate blocked
-Running the cross-model-review gate on 3 opus-pack doctrine ports (~12KB inline
-packet, well under the documented ~30KB codex cliff), BOTH cross-family CLIs failed
-all 3 rounds — a tooling degradation, not a packet problem:
-- **codex v0.154.0**: no or partial assistant turn. Round 1 (gpt-6-astra) stdout ended
-  at the echoed prompt (no `codex` marker, no `tokens used`, `-o` never written); round 2
-  (astra) emitted only a `[assumed]` preamble line then stopped; round 3 (gpt-5.6-luna,
-  effort=high) again produced NO assistant turn at all. This is the "preamble-only → fully
-  silent" degradation the codex playbook documents for >~30KB packets, now firing at 12KB
-  on v0.154.0 — the cliff MOVED. Re-measure the inline-packet boundary on this version
-  before trusting a codex review; check for the `codex` marker, never read an empty answer
-  as a verdict.
-- **grok-4.6**: classic multi-step IDLE — narrated its plan ("I'll read the brief, then
-  the three files, then write the report") and exited without executing, 0–170 bytes, on
-  BOTH the staged-files recipe AND an inline-judgement packet. Neither shape cured it this
-  session.
-- **Consequence (cross-model-review §6):** could not assemble ≥2 working families → cross-
-  family gate UNMET, recorded as a gap; fell back to same-family fresh-context floor (my
-  own re-derivation + one general-purpose agent, both PROCEED). Did NOT fake a dual-family
-  PROCEED. Retry the CLIs next session; if codex stays silent at small packets, treat
-  v0.154.0 as regressed and pin/roll back or re-probe the boundary.
 
 ## 2026-09-19 — `git checkout -- <file>` inside a probe reverted my own uncommitted edit on a dirty tree
 - What happened: during a tamper-detection probe in a private project I appended a byte to
