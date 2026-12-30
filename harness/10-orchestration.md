@@ -132,6 +132,24 @@ Templates: `30-delegation-templates.md`.
   allows nesting. Editors: only on disjoint files, otherwise
   worktrees or one at a time. opencode: one at a time unless its playbook's isolation
   recipe is used.
+- **Classify an agent by the TOOLS IT HOLDS, never by what its brief asks for.**
+  A prose "read-only" is not a control: an agent that can write, will (agy
+  2026-07-14, a review subagent 2026-07-28, grok 2026-08-27). One whose tools
+  truly exclude mutation (e.g. Explore; Bash mutates) launches without a
+  boundary. Any agent not dispatched to edit whose tools can mutate (e.g. Edit,
+  Write, Bash or any other file or shell tool), a reviewer included, gets an
+  enforced boundary before dispatch. A subagent gets an isolation worktree, an
+  enforced copy or a frozen snapshot; a CLI gets the control its playbook
+  verified (grok: a `--tools` allowlist; its `--cwd` is no boundary). That
+  boundary is mandatory, not preferred, on a repo that deploys from the branch
+  under review. Keep live-tree editors out of that wave. Before fanning out
+  those agents, freeze a baseline: `git rev-parse HEAD`,
+  `git status --porcelain`, `git diff HEAD`, `git diff --cached` and a content
+  hash of each file `git ls-files --others --exclude-standard` lists. On each
+  return, repeat those checks and compare them to that frozen baseline before
+  reading any finding. Any difference is contamination, not a finding. On the
+  first contamination, stop the fan-out. Findings already returned stay
+  usable; verify them yourself against the baseline, not the changed tree.
 - Accept or reject one wave before launching the next.
 - **"Completed" does not cover an agent's own background children.** One kept writing
   after its parent reported done (2026-09-11). The listing showed a direct subagent but
