@@ -6,15 +6,15 @@ metadata:
   type: reference
 ---
 
-# Subordinate routing map — 2026-12-31
+# Subordinate routing map — 2027-01-01
 
 Per-tool operating detail lives in the playbooks; this file is ROUTING only.
 [[workflow-codex-subordinate]] [[workflow-agy-subordinate]] [[workflow-grok-subordinate]]
 [[workflow-opencode-subordinate]] [[workflow-splash-qwen]] [[reference-nim-via-opencode]]
 [[workflow-cursor-subordinate]]
 
-> 📌 **VERSION STAMP — binaries checked 2026-12-31 via each `--version` (no `dispatch.py --pong` this pass):**
-> `grok 1.0.122 (6601fc1d2a9d)` · `codex-cli 0.180.0` · `opencode 2.7.0` · `agy 1.6.6`.
+> 📌 **VERSION STAMP — binaries checked 2027-01-01 via each `--version` (no `dispatch.py --pong` this pass):**
+> `grok 1.0.122 (6601fc1d2a9d)` · `codex-cli 0.180.0` · `opencode 2.7.0` · `agy 1.6.7`.
 > Per-upgrade notes (npm/brew/patch bumps) live in `reference_cli_version_log.md` §Stamp notes — moved there 2026-12-30 (were ~30 KB on this line, loaded on every dispatch).
 > Every rc / ceiling / bug-status claim in this file and the linked playbooks is
 > **VERSION-BOUND**. codex jumped another minor version since the last stamp
