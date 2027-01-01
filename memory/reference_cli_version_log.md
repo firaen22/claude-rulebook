@@ -23,6 +23,8 @@ Edit in **`~/.cursor/rulebook/memory/`** in this order:
 
 | Date | Component | Change | Notes |
 |---|---|---|---|
+| 2027-01-01 | brew | xorgproto **2026.2**; simdjson **5.6.1**; apktool **3.1.0**; ggml **1.4.0** | Homebrew **7.0.25-30-g5ca2793**; untrusted taps skipped |
+| 2027-01-01 | grok / codex / opencode / agy / claude / cursor-agent / uv / npm globals | unchanged | 2nd pass; `codex update` OK; daemon not running |
 | 2027-01-01 | agy | 1.6.6 → **1.6.7** | patch within 1.6.x; **UNVERIFIED on 1.6.x** |
 | 2027-01-01 | npm (global) | vercel **69.11.1→69.12.0** | firebase **16.0.1**; mcpvault **0.20.0** |
 | 2027-01-01 | brew | Homebrew **7.0.24→7.0.25** | no formulae/cask upgrades |
